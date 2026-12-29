@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your first agent edit in Blender</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #191b22;   /* deep warm charcoal */
+      --color-ink:     #ecedf6;   /* warm off-white */
+      --color-muted:   #b7bdd1;
+      --color-accent:  #c2adff;
+      --font-sans:     'Segoe UI', system-ui, sans-serif;
+      --font-serif:    'Segoe UI', system-ui, sans-serif;
+      --font-mono:     Consolas, ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1080px; width: 100%; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+<main class="frame"><div class="diagram-container">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="first-edit-title first-edit-desc">
+<title id="first-edit-title">Your first agent edit in Blender</title>
+<desc id="first-edit-desc">Start Docker, open agent-lab in Blender, run the Rust agent demo and check for a purple sphere.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8Z" fill="#b7bdd1"/></marker></defs>
+<rect x="0" y="0" width="960" height="600" rx="0" fill="#191b22" stroke="none" />
+<text x="48" y="48" fill="#b7bdd1" text-anchor="start" font-size="13" font-weight="600" font-family="Consolas, monospace" letter-spacing="1.1">3D-DESIGN-COLLABORATION</text>
+<text x="912" y="48" fill="#b7bdd1" text-anchor="end" font-size="13" font-weight="600" font-family="Consolas, monospace" letter-spacing="1.1">QUICK START   /   DOCKER</text>
+<line x1="48" y1="68" x2="912" y2="68" stroke="#484e60" />
+<text x="48" y="116" fill="#ecedf6" text-anchor="start" font-size="32" font-weight="600" font-family="Segoe UI, Arial, sans-serif">Your first agent edit in Blender</text>
+<text x="48" y="152" fill="#b7bdd1" text-anchor="start" font-size="18" font-weight="400" font-family="Segoe UI, Arial, sans-serif">Use the same scene ID for Blender and the Rust agent.</text>
+<rect x="48" y="276" width="216" height="48" rx="0" fill="#242731" stroke="none" />
+<text x="156" y="218" fill="#b7bdd1" text-anchor="middle" font-size="15" font-weight="600" font-family="Consolas, monospace" letter-spacing="1.1">01</text>
+<line x1="156" y1="232" x2="156" y2="256" stroke="#838da7" />
+<circle cx="156" cy="300" r="36" fill="#191b22" stroke="#ecedf6" stroke-width="1.5"/>
+<g aria-hidden="true" transform="translate(141 285) scale(1.25)" fill="none" stroke="#ecedf6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3" /> <path d="M3 15a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -2" /> <path d="M7 8l0 .01" /> <path d="M7 16l0 .01" /></g>
+<text x="156" y="388" fill="#ecedf6" text-anchor="middle" font-size="19" font-weight="600" font-family="Segoe UI, Arial, sans-serif">Start the stack</text>
+<text x="156" y="418" fill="#b7bdd1" text-anchor="middle" font-size="15" font-weight="400" font-family="Segoe UI, Arial, sans-serif">Run Docker Compose</text>
+<text x="156" y="440" fill="#b7bdd1" text-anchor="middle" font-size="15" font-weight="400" font-family="Segoe UI, Arial, sans-serif">in the project folder.</text>
+<rect x="264" y="276" width="216" height="48" rx="0" fill="#2c303b" stroke="none" />
+<text x="372" y="218" fill="#b7bdd1" text-anchor="middle" font-size="15" font-weight="600" font-family="Consolas, monospace" letter-spacing="1.1">02</text>
+<line x1="372" y1="232" x2="372" y2="256" stroke="#838da7" />
+<circle cx="372" cy="300" r="36" fill="#191b22" stroke="#ecedf6" stroke-width="1.5"/>
+<g aria-hidden="true" transform="translate(357 285) scale(1.25)" fill="none" stroke="#ecedf6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l18 0" /> <path d="M5 7a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -8" /></g>
+<text x="372" y="388" fill="#ecedf6" text-anchor="middle" font-size="19" font-weight="600" font-family="Segoe UI, Arial, sans-serif">Open Blender</text>
+<text x="372" y="418" fill="#b7bdd1" text-anchor="middle" font-size="15" font-weight="400" font-family="Segoe UI, Arial, sans-serif">Launch the browser</text>
+<text x="372" y="440" fill="#b7bdd1" text-anchor="middle" font-size="15" font-weight="400" font-family="Segoe UI, Arial, sans-serif">scene called agent-lab.</text>
+<rect x="480" y="276" width="216" height="48" rx="0" fill="#302b42" stroke="none" />
+<line x1="480" y1="276" x2="696" y2="276" stroke="#c2adff" />
+<line x1="480" y1="324" x2="696" y2="324" stroke="#c2adff" />
+<text x="588" y="218" fill="#c2adff" text-anchor="middle" font-size="15" font-weight="600" font-family="Consolas, monospace" letter-spacing="1.1">03</text>
+<line x1="588" y1="232" x2="588" y2="256" stroke="#c2adff" />
+<circle cx="588" cy="300" r="36" fill="#191b22" stroke="#c2adff" stroke-width="1.5"/>
+<g aria-hidden="true" transform="translate(573 285) scale(1.25)" fill="none" stroke="#c2adff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /> <path d="M12 2v2" /> <path d="M9 12v9" /> <path d="M15 12v9" /> <path d="M5 16l4 -2" /> <path d="M15 14l4 2" /> <path d="M9 18h6" /> <path d="M10 8v.01" /> <path d="M14 8v.01" /></g>
+<text x="588" y="388" fill="#c2adff" text-anchor="middle" font-size="19" font-weight="600" font-family="Segoe UI, Arial, sans-serif">Run the demo</text>
+<text x="588" y="418" fill="#b7bdd1" text-anchor="middle" font-size="15" font-weight="400" font-family="Segoe UI, Arial, sans-serif">Build the agent and</text>
+<text x="588" y="440" fill="#b7bdd1" text-anchor="middle" font-size="15" font-weight="400" font-family="Segoe UI, Arial, sans-serif">run it in agent-lab.</text>
+<rect x="696" y="276" width="216" height="48" rx="0" fill="#2c303b" stroke="none" />
+<text x="804" y="218" fill="#b7bdd1" text-anchor="middle" font-size="15" font-weight="600" font-family="Consolas, monospace" letter-spacing="1.1">04</text>
+<line x1="804" y1="232" x2="804" y2="256" stroke="#838da7" />
+<circle cx="804" cy="300" r="36" fill="#191b22" stroke="#ecedf6" stroke-width="1.5"/>
+<g aria-hidden="true" transform="translate(789 285) scale(1.25)" fill="none" stroke="#ecedf6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16.008v-8.018a1.98 1.98 0 0 0 -1 -1.717l-7 -4.008a2.016 2.016 0 0 0 -2 0l-7 4.008c-.619 .355 -1 1.01 -1 1.718v8.018c0 .709 .381 1.363 1 1.717l7 4.008a2.016 2.016 0 0 0 2 0l7 -4.008c.619 -.355 1 -1.01 1 -1.718" /> <path d="M12 22v-10" /> <path d="M12 12l8.73 -5.04" /> <path d="M3.27 6.96l8.73 5.04" /></g>
+<text x="804" y="388" fill="#ecedf6" text-anchor="middle" font-size="19" font-weight="600" font-family="Segoe UI, Arial, sans-serif">Check the scene</text>
+<text x="804" y="418" fill="#b7bdd1" text-anchor="middle" font-size="15" font-weight="400" font-family="Segoe UI, Arial, sans-serif">Look for a purple sphere</text>
+<text x="804" y="440" fill="#b7bdd1" text-anchor="middle" font-size="15" font-weight="400" font-family="Segoe UI, Arial, sans-serif">named Agent marker.</text>
+<line x1="48" y1="496" x2="912" y2="496" stroke="#484e60" />
+<text x="48" y="534" fill="#b7bdd1" text-anchor="start" font-size="13" font-weight="600" font-family="Consolas, monospace" letter-spacing="1.1">NEXT</text>
+<text x="128" y="534" fill="#ecedf6" text-anchor="start" font-size="17" font-weight="500" font-family="Segoe UI, Arial, sans-serif">Choose Connect AI in Blender to link your own MCP client.</text>
+<text x="128" y="561" fill="#b7bdd1" text-anchor="start" font-size="16" font-weight="400" font-family="Segoe UI, Arial, sans-serif">The demo runs a fixed command and needs no model or API key.</text>
+</svg>
+</div></main>
+</body></html>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="960" height="600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="shared-scene-title shared-scene-desc" id="shared-scene-root">
+<title id="shared-scene-title">How an edit reaches every Blender tab</title>
+<desc id="shared-scene-desc">Blender and local or remote MCP clients reach the Rust room service through Axum, and the room saves accepted edits in SurrealDB.</desc>
+<defs>
+      <style>#shared-scene-root { --color-paper:   #191b22;   
+      --color-ink:     #ecedf6;   
+      --color-muted:   #b7bdd1;
+      --color-accent:  #c2adff;
+      --font-sans:     'Segoe UI', system-ui, sans-serif;
+      --font-serif:    'Segoe UI', system-ui, sans-serif;
+      --font-mono:     Consolas, ui-monospace, monospace; }
+      #shared-scene-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #shared-scene-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#shared-scene-root .diagram-container { overflow-x: visible; }
+}</style><marker id="shared-scene-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8Z" fill="#b7bdd1"/></marker></defs>
+<rect x="0" y="0" width="960" height="600" rx="0" fill="#191b22" stroke="none" />
+<text x="48" y="48" fill="#b7bdd1" text-anchor="start" font-size="13" font-weight="600" font-family="Consolas, monospace" letter-spacing="1.1">3D-DESIGN-COLLABORATION</text>
+<text x="912" y="48" fill="#b7bdd1" text-anchor="end" font-size="13" font-weight="600" font-family="Consolas, monospace" letter-spacing="1.1">ARCHITECTURE   /   0.5.0</text>
+<line x1="48" y1="68" x2="912" y2="68" stroke="#484e60" />
+<text x="48" y="116" fill="#ecedf6" text-anchor="start" font-size="32" font-weight="600" font-family="Segoe UI, Arial, sans-serif">How an edit reaches every Blender tab</text>
+<line x1="184" y1="234" x2="184" y2="294" stroke="#b7bdd1" stroke-width="1.6" marker-end="url(#shared-scene-arrow)" marker-start="url(#shared-scene-arrow)"/>
+<rect x="192" y="252" width="88" height="24" rx="0" fill="#191b22" stroke="none" /><text x="236" y="268" fill="#b7bdd1" text-anchor="middle" font-size="12" font-weight="600" font-family="Consolas, monospace" letter-spacing="1.1">WEBSOCKET</text>
+<rect x="48" y="148" width="272" height="84" rx="8" fill="#232630" stroke="#838da7" />
+<g aria-hidden="true" transform="translate(69.6 175.6) scale(1.2)" fill="none" stroke="#b7bdd1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l18 0" /> <path d="M5 7a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -8" /></g>
+<text x="112" y="185" fill="#ecedf6" text-anchor="start" font-size="18" font-weight="600" font-family="Segoe UI, Arial, sans-serif">Blender Web</text>
+<text x="112" y="208" fill="#b7bdd1" text-anchor="start" font-size="15" font-weight="400" font-family="Segoe UI, Arial, sans-serif">PuterLabs · WASM</text>
+<line x1="480" y1="234" x2="480" y2="294" stroke="#b7bdd1" stroke-width="1.6" marker-end="url(#shared-scene-arrow)" marker-start="url(#shared-scene-arrow)"/>
+<rect x="488" y="252" width="88" height="24" rx="0" fill="#191b22" stroke="none" /><text x="532" y="268" fill="#b7bdd1" text-anchor="middle" font-size="12" font-weight="600" font-family="Consolas, monospace" letter-spacing="1.1">WEBSOCKET</text>
+<rect x="344" y="148" width="272" height="84" rx="8" fill="#232630" stroke="#838da7" />
+<g aria-hidden="true" transform="translate(365.6 175.6) scale(1.2)" fill="none" stroke="#b7bdd1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l5 5l-5 5" /> <path d="M12 19l7 0" /></g>
+<text x="408" y="185" fill="#ecedf6" text-anchor="start" font-size="18" font-weight="600" font-family="Segoe UI, Arial, sans-serif">Local Rust agent</text>
+<text x="408" y="208" fill="#b7bdd1" text-anchor="start" font-size="15" font-weight="400" font-family="Segoe UI, Arial, sans-serif">MCP over stdio</text>
+<line x1="776" y1="234" x2="776" y2="294" stroke="#b7bdd1" stroke-width="1.6" marker-end="url(#shared-scene-arrow)" marker-start="url(#shared-scene-arrow)"/>
+<rect x="784" y="252" width="48" height="24" rx="0" fill="#191b22" stroke="none" /><text x="808" y="268" fill="#b7bdd1" text-anchor="middle" font-size="12" font-weight="600" font-family="Consolas, monospace" letter-spacing="1.1">HTTP</text>
+<rect x="640" y="148" width="272" height="84" rx="8" fill="#232630" stroke="#838da7" />
+<g aria-hidden="true" transform="translate(661.6 175.6) scale(1.2)" fill="none" stroke="#b7bdd1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /> <path d="M12 2v2" /> <path d="M9 12v9" /> <path d="M15 12v9" /> <path d="M5 16l4 -2" /> <path d="M15 14l4 2" /> <path d="M9 18h6" /> <path d="M10 8v.01" /> <path d="M14 8v.01" /></g>
+<text x="704" y="185" fill="#ecedf6" text-anchor="start" font-size="18" font-weight="600" font-family="Segoe UI, Arial, sans-serif">Remote MCP client</text>
+<text x="704" y="208" fill="#b7bdd1" text-anchor="start" font-size="15" font-weight="400" font-family="Segoe UI, Arial, sans-serif">Bearer token</text>
+<line x1="264" y1="366" x2="264" y2="426" stroke="#b7bdd1" stroke-width="1.6" marker-end="url(#shared-scene-arrow)" marker-start="url(#shared-scene-arrow)"/>
+<rect x="272" y="384" width="48" height="24" rx="0" fill="#191b22" stroke="none" /><text x="296" y="400" fill="#b7bdd1" text-anchor="middle" font-size="12" font-weight="600" font-family="Consolas, monospace" letter-spacing="1.1">GRPC</text>
+<line x1="482" y1="474" x2="654" y2="474" stroke="#b7bdd1" stroke-width="1.6" marker-end="url(#shared-scene-arrow)" marker-start="url(#shared-scene-arrow)"/>
+<rect x="520" y="444" width="96" height="24" rx="0" fill="#191b22" stroke="none" /><text x="568" y="460" fill="#b7bdd1" text-anchor="middle" font-size="12" font-weight="600" font-family="Consolas, monospace" letter-spacing="1.1">JSON-RPC</text>
+<rect x="48" y="296" width="864" height="68" rx="8" fill="#232630" stroke="#838da7" />
+<text x="76" y="337" fill="#ecedf6" text-anchor="start" font-size="21" font-weight="600" font-family="Segoe UI, Arial, sans-serif">Axum gateway</text>
+<text x="888" y="336" fill="#b7bdd1" text-anchor="end" font-size="17" font-weight="400" font-family="Segoe UI, Arial, sans-serif">WebSocket bridge and MCP endpoint</text>
+<rect x="48" y="428" width="432" height="92" rx="8" fill="#302b42" stroke="#c2adff" stroke-width="1.6"/>
+<text x="76" y="465" fill="#c2adff" text-anchor="start" font-size="21" font-weight="600" font-family="Segoe UI, Arial, sans-serif">Rust room service</text>
+<text x="76" y="493" fill="#ecedf6" text-anchor="start" font-size="17" font-weight="400" font-family="Segoe UI, Arial, sans-serif">Checks the object lock and version</text>
+<rect x="656" y="428" width="256" height="92" rx="8" fill="#262b36" stroke="#838da7" />
+<g aria-hidden="true" transform="translate(677 459) scale(1.25)" fill="none" stroke="#b7bdd1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /> <path d="M4 6v6a8 3 0 0 0 16 0v-6" /> <path d="M4 12v6a8 3 0 0 0 16 0v-6" /></g>
+<text x="720" y="465" fill="#ecedf6" text-anchor="start" font-size="20" font-weight="600" font-family="Segoe UI, Arial, sans-serif">SurrealDB</text>
+<text x="720" y="492" fill="#b7bdd1" text-anchor="start" font-size="16" font-weight="400" font-family="Segoe UI, Arial, sans-serif">Revision history</text>
+<line x1="48" y1="544" x2="912" y2="544" stroke="#484e60" />
+<text x="48" y="576" fill="#ecedf6" text-anchor="start" font-size="16" font-weight="400" font-family="Segoe UI, Arial, sans-serif">The room broadcasts a change only after the database confirms the write.</text>
+</svg>

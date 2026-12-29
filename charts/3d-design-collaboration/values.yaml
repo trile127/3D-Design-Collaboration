@@ -1,0 +1,38 @@
+# For releases installed before 0.4, set nameOverride to the original chart name.
+nameOverride: ""
+image:
+  repository: 3d-design-collaboration
+  tag: "0.6.0"
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+gateway:
+  replicas: 2
+  mcp:
+    # Optional Secret with a token key. Empty disables MCP over HTTP.
+    existingSecret: ""
+    # Limit the HTTP endpoint to a single scene, or leave empty for all.
+    scene: ""
+  resources:
+    requests: { cpu: 25m, memory: 32Mi }
+    limits: { memory: 1536Mi }
+rooms:
+  # Exactly one owner per room. Do not horizontally scale this service.
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { memory: 512Mi }
+database:
+  image: surrealdb/surrealdb:v2.3.10
+  # Optional pre-created Secret with keys username and password.
+  existingSecret: ""
+  size: 2Gi
+  storageClass: ""
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { memory: 1Gi }
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: studio.example.com
+  tlsSecret: ""
+testImage: busybox:1.37

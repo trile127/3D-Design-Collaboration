@@ -1,0 +1,59 @@
+syntax = "proto3";
+package nexus.v1;
+
+service Board {
+  // First frame must be Join. Dropping the stream leaves the room.
+  rpc SyncBoard(stream Input) returns (stream Event);
+}
+
+message Join { string room = 1; string replay = 2; }
+message Input {
+  oneof kind {
+    Join join = 1;
+    Edit edit = 2;
+    Presence presence = 3;
+    Claim claim = 4;
+  }
+}
+
+message Edit {
+  string id = 1;
+  string update = 2; // nx3 rooms use a JSON scene replacement, legacy boards use Yjs
+  string label = 3;
+  string author = 4;
+}
+message Claim { string target = 1; bool release = 2; }
+message Lease { string target = 1; string owner = 2; uint64 ttl = 3; }
+message Conflict { string id = 1; string target = 2; string reason = 3; string owner = 4; }
+
+message Presence {
+  string name = 1;
+  string color = 2;
+  double x = 3;
+  double y = 4;
+  bool visible = 5;
+  optional string selection = 6;
+  optional string preview = 7;
+  optional string role = 8;
+}
+
+message Record {
+  uint64 seq = 1;
+  Edit edit = 2;
+  uint64 time = 3; // Unix milliseconds, assigned by the room
+}
+
+message Peer {
+  string session = 1;
+  Presence presence = 2; // missing on leave
+}
+message Event {
+  oneof kind {
+    Record record = 1;
+    Peer peer = 2;
+    string ready = 3; // this connection's session id, sent after replay
+    Lease lease = 4;
+    Conflict conflict = 5;
+    Record seed = 6; // Sparse checkpoint records, before contiguous tail.
+  }
+}

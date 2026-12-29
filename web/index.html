@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>3D-Design-Collaboration</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237856ec'/%3E%3Cpath d='M16 5L26 10.5V21.5L16 27L6 21.5V10.5ZM6 10.5L16 16L26 10.5M16 16V27M11 8L21 13.5V18' stroke='white' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/app.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <div id="loading">
+      <b>3D-Design-Collaboration</b><span id="progress">Opening 3D studio…</span>
+    </div>
+    <main id="viewport" hidden aria-label="Scene viewport">
+      <canvas id="stage" aria-label="3D scene"></canvas>
+      <div id="pointers"></div>
+      <div id="view"><span class="cube">◇</span> Perspective</div>
+      <button id="home" title="Reset camera">Home</button>
+      <div id="axes">
+        <button id="axis-x">X</button><button id="axis-y">Y</button><button id="axis-z">Z</button>
+      </div>
+      <div id="lock" hidden></div>
+      <section id="timeline" hidden>
+        <div class="row">
+          <strong>Scene history</strong><button id="play">Play</button
+          ><button id="bookmark">Save checkpoint</button><button id="live">Back to live</button>
+        </div>
+        <select id="saved-revisions" aria-label="Saved revisions"></select>
+        <input type="range" id="range" aria-label="Revision" min="0" />
+        <div id="revision"></div>
+        <div id="markers"></div>
+      </section>
+    </main>
+    <dialog>
+      <div class="row">
+        <h2></h2>
+        <button id="close" aria-label="Close">×</button>
+      </div>
+      <form></form>
+    </dialog>
+    <button hidden id="drafts">Conflicts</button>
+    <div hidden id="toast" role="status"></div>
+    <input hidden type="file" accept=".json" id="file" />
+  </body>
+</html>

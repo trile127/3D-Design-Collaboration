@@ -1,0 +1,2117 @@
+{
+  "format": "nexus3d-1",
+  "objects": [
+    {
+      "name": "Tower base",
+      "kind": "taper",
+      "position": [
+        -0.65,
+        1.47,
+        -0.48
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.68,
+        1.54,
+        1.68
+      ],
+      "color": "#fff2d9",
+      "group": "Lighthouse",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Signal red",
+      "kind": "taper",
+      "position": [
+        -0.65,
+        2.63,
+        -0.48
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.34,
+        0.8,
+        1.34
+      ],
+      "color": "#ed5736",
+      "group": "Lighthouse",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Upper tower",
+      "kind": "taper",
+      "position": [
+        -0.65,
+        3.43,
+        -0.48
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.16,
+        0.82,
+        1.16
+      ],
+      "color": "#fff2d9",
+      "group": "Lighthouse",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Viewing deck",
+      "kind": "cylinder",
+      "position": [
+        -0.65,
+        3.93,
+        -0.48
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.64,
+        0.18,
+        1.64
+      ],
+      "color": "#273b50",
+      "group": "Lighthouse",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Lantern",
+      "kind": "beam",
+      "position": [
+        -0.65,
+        4.38,
+        -0.48
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.02,
+        0.8,
+        1.02
+      ],
+      "color": "#ffbc44",
+      "group": "Lighthouse",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Lantern roof",
+      "kind": "cone",
+      "position": [
+        -0.65,
+        5,
+        -0.48
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.66,
+        0.63,
+        1.66
+      ],
+      "color": "#ed5736",
+      "group": "Lighthouse",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Finial",
+      "kind": "sphere",
+      "position": [
+        -0.65,
+        5.36,
+        -0.48
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.18,
+        0.22,
+        0.18
+      ],
+      "color": "#273b50",
+      "group": "Lighthouse",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Door",
+      "kind": "box",
+      "position": [
+        -0.65,
+        1.04,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.42,
+        0.7,
+        0.14
+      ],
+      "color": "#273b50",
+      "group": "Lighthouse",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Lantern frame",
+      "kind": "cylinder",
+      "position": [
+        -0.16000000000000003,
+        4.39,
+        -0.48
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.065,
+        0.85,
+        0.065
+      ],
+      "color": "#273b50",
+      "group": "Lantern frame",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Guard rail",
+      "kind": "cylinder",
+      "position": [
+        0.10999999999999999,
+        4.18,
+        -0.48
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.035,
+        0.43,
+        0.035
+      ],
+      "color": "#273b50",
+      "group": "Lantern frame",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Lantern frame",
+      "kind": "cylinder",
+      "position": [
+        -0.30351767721859174,
+        4.39,
+        -0.13351767721859176
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.065,
+        0.85,
+        0.065
+      ],
+      "color": "#273b50",
+      "group": "Lantern frame",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Guard rail",
+      "kind": "cylinder",
+      "position": [
+        -0.11259884629822381,
+        4.18,
+        0.05740115370177612
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.035,
+        0.43,
+        0.035
+      ],
+      "color": "#273b50",
+      "group": "Lantern frame",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Lantern frame",
+      "kind": "cylinder",
+      "position": [
+        -0.65,
+        4.39,
+        0.010000000000000009
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.065,
+        0.85,
+        0.065
+      ],
+      "color": "#273b50",
+      "group": "Lantern frame",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Guard rail",
+      "kind": "cylinder",
+      "position": [
+        -0.65,
+        4.18,
+        0.28
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.035,
+        0.43,
+        0.035
+      ],
+      "color": "#273b50",
+      "group": "Lantern frame",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Lantern frame",
+      "kind": "cylinder",
+      "position": [
+        -0.9964823227814082,
+        4.39,
+        -0.1335176772185917
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.065,
+        0.85,
+        0.065
+      ],
+      "color": "#273b50",
+      "group": "Lantern frame",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Guard rail",
+      "kind": "cylinder",
+      "position": [
+        -1.1874011537017761,
+        4.18,
+        0.05740115370177623
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.035,
+        0.43,
+        0.035
+      ],
+      "color": "#273b50",
+      "group": "Lantern frame",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Lantern frame",
+      "kind": "cylinder",
+      "position": [
+        -1.1400000000000001,
+        4.39,
+        -0.4799999999999999
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.065,
+        0.85,
+        0.065
+      ],
+      "color": "#273b50",
+      "group": "Lantern frame",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Guard rail",
+      "kind": "cylinder",
+      "position": [
+        -1.4100000000000001,
+        4.18,
+        -0.47999999999999987
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.035,
+        0.43,
+        0.035
+      ],
+      "color": "#273b50",
+      "group": "Lantern frame",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Lantern frame",
+      "kind": "cylinder",
+      "position": [
+        -0.9964823227814084,
+        4.39,
+        -0.8264823227814082
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.065,
+        0.85,
+        0.065
+      ],
+      "color": "#273b50",
+      "group": "Lantern frame",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Guard rail",
+      "kind": "cylinder",
+      "position": [
+        -1.1874011537017761,
+        4.18,
+        -1.0174011537017762
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.035,
+        0.43,
+        0.035
+      ],
+      "color": "#273b50",
+      "group": "Lantern frame",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Lantern frame",
+      "kind": "cylinder",
+      "position": [
+        -0.6500000000000001,
+        4.39,
+        -0.97
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.065,
+        0.85,
+        0.065
+      ],
+      "color": "#273b50",
+      "group": "Lantern frame",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Guard rail",
+      "kind": "cylinder",
+      "position": [
+        -0.6500000000000001,
+        4.18,
+        -1.24
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.035,
+        0.43,
+        0.035
+      ],
+      "color": "#273b50",
+      "group": "Lantern frame",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Lantern frame",
+      "kind": "cylinder",
+      "position": [
+        -0.30351767721859185,
+        4.39,
+        -0.8264823227814083
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.065,
+        0.85,
+        0.065
+      ],
+      "color": "#273b50",
+      "group": "Lantern frame",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Guard rail",
+      "kind": "cylinder",
+      "position": [
+        -0.11259884629822403,
+        4.18,
+        -1.0174011537017762
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.035,
+        0.43,
+        0.035
+      ],
+      "color": "#273b50",
+      "group": "Lantern frame",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Balcony rim",
+      "kind": "torus",
+      "position": [
+        -0.65,
+        4.38,
+        -0.48
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "scale": [
+        1.52,
+        1.52,
+        0.14
+      ],
+      "color": "#273b50",
+      "group": "Lighthouse",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Window",
+      "kind": "box",
+      "position": [
+        -0.65,
+        1.92,
+        0.18
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.21,
+        0.29,
+        0.11
+      ],
+      "color": "#273b50",
+      "group": "Lighthouse",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Window",
+      "kind": "box",
+      "position": [
+        -0.65,
+        3.4,
+        0.03999999999999998
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.21,
+        0.29,
+        0.11
+      ],
+      "color": "#273b50",
+      "group": "Lighthouse",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Cottage",
+      "kind": "box",
+      "position": [
+        1.5,
+        1.16,
+        0.7
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.7,
+        1,
+        1.22
+      ],
+      "color": "#fff2d9",
+      "group": "Keeper’s cottage",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Roof",
+      "kind": "roof",
+      "position": [
+        1.5,
+        1.91,
+        0.7
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        2,
+        0.69,
+        1.52
+      ],
+      "color": "#ed5736",
+      "group": "Keeper’s cottage",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Chimney",
+      "kind": "box",
+      "position": [
+        1.97,
+        2.09,
+        0.63
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.24,
+        0.72,
+        0.25
+      ],
+      "color": "#273b50",
+      "group": "Keeper’s cottage",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Front door",
+      "kind": "box",
+      "position": [
+        1.25,
+        1.06,
+        1.32
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.32,
+        0.73,
+        0.08
+      ],
+      "color": "#273b50",
+      "group": "Keeper’s cottage",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Kitchen window",
+      "kind": "box",
+      "position": [
+        1.92,
+        1.2,
+        1.32
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.39,
+        0.35,
+        0.09
+      ],
+      "color": "#3d7891",
+      "group": "Keeper’s cottage",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Lagoon",
+      "kind": "disc",
+      "position": [
+        0,
+        -0.47,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        9.3,
+        0.52,
+        8.85
+      ],
+      "color": "#308eaf",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Cliffs",
+      "kind": "disc",
+      "position": [
+        0,
+        -0.015,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        7.3,
+        1.11,
+        6.46
+      ],
+      "color": "#70697a",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Meadow",
+      "kind": "disc",
+      "position": [
+        0,
+        0.54,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        7.36,
+        0.34,
+        6.51
+      ],
+      "color": "#8cb969",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Shore rock 1",
+      "kind": "rock",
+      "position": [
+        3.44,
+        0.04,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.216,
+        0.9792000000000001,
+        0.9536
+      ],
+      "color": "#565b70",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Shore rock 2",
+      "kind": "rock",
+      "position": [
+        -2.536634381461884,
+        0.04,
+        2.1006904915140794
+      ],
+      "rotation": [
+        17,
+        11,
+        7
+      ],
+      "scale": [
+        1.4656549075131398,
+        1.1802378992079494,
+        1.1493820064181992
+      ],
+      "color": "#a6a2a0",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Shore rock 3",
+      "kind": "rock",
+      "position": [
+        0.3009965030316956,
+        0.04,
+        -3.0980719334794644
+      ],
+      "rotation": [
+        34,
+        22,
+        14
+      ],
+      "scale": [
+        1.5924307951640506,
+        1.2823258508426303,
+        1.2488009919970713
+      ],
+      "color": "#81879b",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Shore rock 4",
+      "kind": "rock",
+      "position": [
+        2.0927285219909577,
+        0.04,
+        2.4683070565708647
+      ],
+      "rotation": [
+        51,
+        33,
+        21
+      ],
+      "scale": [
+        1.5339291426437014,
+        1.2352166253920334,
+        1.2029233802837447
+      ],
+      "color": "#565b70",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Shore rock 5",
+      "kind": "rock",
+      "position": [
+        -3.387326223931797,
+        0.04,
+        -0.5421562896034667
+      ],
+      "rotation": [
+        68,
+        44,
+        28
+      ],
+      "scale": [
+        1.3189441995569902,
+        1.062097171222208,
+        1.034329924915745
+      ],
+      "color": "#a6a2a0",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Shore rock 6",
+      "kind": "rock",
+      "position": [
+        2.9028576180397727,
+        0.04,
+        -1.6687417749813527
+      ],
+      "rotation": [
+        85,
+        55,
+        35
+      ],
+      "scale": [
+        1.0532905855914625,
+        0.8481761031341778,
+        0.826001564490147
+      ],
+      "color": "#81879b",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Shore rock 7",
+      "kind": "rock",
+      "position": [
+        -0.8937717053753141,
+        0.04,
+        3.0031956850682544
+      ],
+      "rotation": [
+        102,
+        66,
+        42
+      ],
+      "scale": [
+        0.8677218117920591,
+        0.6987444063378161,
+        0.6804765787211411
+      ],
+      "color": "#565b70",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Shore rock 8",
+      "kind": "rock",
+      "position": [
+        -1.5847343406950871,
+        0.04,
+        -2.7603334744384793
+      ],
+      "rotation": [
+        119,
+        77,
+        49
+      ],
+      "scale": [
+        0.8535739919514006,
+        0.6873516882556016,
+        0.6693817094776774
+      ],
+      "color": "#a6a2a0",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Shore rock 9",
+      "kind": "rock",
+      "position": [
+        3.230917992637236,
+        0.04,
+        1.0677094286298747
+      ],
+      "rotation": [
+        136,
+        88,
+        56
+      ],
+      "scale": [
+        1.0178106192069736,
+        0.819605393361405,
+        0.7981778013781002
+      ],
+      "color": "#81879b",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Shore rock 10",
+      "kind": "rock",
+      "position": [
+        -3.1801829057045734,
+        0.04,
+        1.185689029046874
+      ],
+      "rotation": [
+        153,
+        99,
+        63
+      ],
+      "scale": [
+        1.2795951661150666,
+        1.030410844292659,
+        1.0034719986902365
+      ],
+      "color": "#565b70",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Shore rock 11",
+      "kind": "rock",
+      "position": [
+        1.4591757852392695,
+        0.04,
+        -2.8163487058406003
+      ],
+      "rotation": [
+        170,
+        110,
+        70
+      ],
+      "scale": [
+        1.5100784589919978,
+        1.216010548556714,
+        1.1842194231042509
+      ],
+      "color": "#a6a2a0",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Shore rock 12",
+      "kind": "rock",
+      "position": [
+        1.0282087978937824,
+        0.04,
+        2.9678266438722876
+      ],
+      "rotation": [
+        187,
+        121,
+        77
+      ],
+      "scale": [
+        1.5958176602606777,
+        1.2850531685257038,
+        1.2514570072570579
+      ],
+      "color": "#81879b",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Shore rock 13",
+      "kind": "rock",
+      "position": [
+        -2.975565196901455,
+        0.04,
+        -1.560564726173976
+      ],
+      "rotation": [
+        204,
+        132,
+        84
+      ],
+      "scale": [
+        1.4946123216278508,
+        1.2035562379424274,
+        1.172090715381841
+      ],
+      "color": "#565b70",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Shore rock 14",
+      "kind": "rock",
+      "position": [
+        3.360117354862978,
+        0.04,
+        -0.6663254003202107
+      ],
+      "rotation": [
+        221,
+        143,
+        91
+      ],
+      "scale": [
+        1.2562752544654394,
+        1.011632178595854,
+        0.9851842785018446
+      ],
+      "color": "#a6a2a0",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Shore rock 15",
+      "kind": "rock",
+      "position": [
+        -1.9798936450126206,
+        0.04,
+        2.543253051577234
+      ],
+      "rotation": [
+        238,
+        154,
+        98
+      ],
+      "scale": [
+        0.9981148886436392,
+        0.8037451471709305,
+        0.7827322021468539
+      ],
+      "color": "#81879b",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Shore rock 16",
+      "kind": "rock",
+      "position": [
+        -0.4401950923182721,
+        0.04,
+        -3.08443223420809
+      ],
+      "rotation": [
+        255,
+        165,
+        105
+      ],
+      "scale": [
+        0.8471965922557558,
+        0.6822162032375297,
+        0.6643804855058295
+      ],
+      "color": "#565b70",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Shore rock 17",
+      "kind": "rock",
+      "position": [
+        2.6290878343878044,
+        0.04,
+        2.005628839458537
+      ],
+      "rotation": [
+        272,
+        176,
+        112
+      ],
+      "scale": [
+        0.8778016703406033,
+        0.706861345063749,
+        0.6883813098986837
+      ],
+      "color": "#a6a2a0",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Sea foam",
+      "kind": "box",
+      "position": [
+        4.07,
+        -0.197,
+        0
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.022,
+        0.044
+      ],
+      "color": "#b5ebea",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Sea foam",
+      "kind": "box",
+      "position": [
+        3.529999993452178,
+        -0.197,
+        1.95117101707982
+      ],
+      "rotation": [
+        0,
+        60,
+        0
+      ],
+      "scale": [
+        0.5514647772654214,
+        0.022,
+        0.044
+      ],
+      "color": "#b5ebea",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Sea foam",
+      "kind": "box",
+      "position": [
+        2.0532923605761066,
+        -0.197,
+        3.3845865737178595
+      ],
+      "rotation": [
+        0,
+        30,
+        0
+      ],
+      "scale": [
+        0.5636735368286228,
+        0.022,
+        0.044
+      ],
+      "color": "#b5ebea",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Sea foam",
+      "kind": "box",
+      "position": [
+        0.03173072860632868,
+        -0.197,
+        3.919880866488914
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.4254016014507761,
+        0.022,
+        0.044
+      ],
+      "color": "#b5ebea",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Sea foam",
+      "kind": "box",
+      "position": [
+        -1.9982508511055537,
+        -0.197,
+        3.415010199274368
+      ],
+      "rotation": [
+        0,
+        -30,
+        0
+      ],
+      "scale": [
+        0.26377555084457294,
+        0.022,
+        0.044
+      ],
+      "color": "#b5ebea",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Sea foam",
+      "kind": "box",
+      "position": [
+        -3.4979840412935097,
+        -0.197,
+        2.003945168438674
+      ],
+      "rotation": [
+        0,
+        -60,
+        0
+      ],
+      "scale": [
+        0.2273936305606351,
+        0.022,
+        0.044
+      ],
+      "color": "#b5ebea",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Sea foam",
+      "kind": "box",
+      "position": [
+        -4.069505238752881,
+        -0.197,
+        0.06112072527945957
+      ],
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "scale": [
+        0.3497052103241934,
+        0.022,
+        0.044
+      ],
+      "color": "#b5ebea",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Sea foam",
+      "kind": "box",
+      "position": [
+        -3.5611577111149773,
+        -0.197,
+        -1.8979224854724392
+      ],
+      "rotation": [
+        0,
+        -120,
+        0
+      ],
+      "scale": [
+        0.518257587769382,
+        0.022,
+        0.044
+      ],
+      "color": "#b5ebea",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Sea foam",
+      "kind": "box",
+      "position": [
+        -2.107834661452546,
+        -0.197,
+        -3.35334006743693
+      ],
+      "rotation": [
+        0,
+        -150,
+        0
+      ],
+      "scale": [
+        0.5780844843922087,
+        0.022,
+        0.044
+      ],
+      "color": "#b5ebea",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Sea foam",
+      "kind": "box",
+      "position": [
+        -0.0951844712564044,
+        -0.197,
+        -3.918927841847113
+      ],
+      "rotation": [
+        0,
+        -180,
+        0
+      ],
+      "scale": [
+        0.4741813273435162,
+        0.022,
+        0.044
+      ],
+      "color": "#b5ebea",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Sea foam",
+      "kind": "box",
+      "position": [
+        1.9427235150585134,
+        -0.197,
+        -3.4446035473345042
+      ],
+      "rotation": [
+        0,
+        -210,
+        0
+      ],
+      "scale": [
+        0.3020762000399135,
+        0.022,
+        0.044
+      ],
+      "color": "#b5ebea",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Sea foam",
+      "kind": "box",
+      "position": [
+        3.4651176385467948,
+        -0.197,
+        -2.056232108784901
+      ],
+      "rotation": [
+        0,
+        -240,
+        0
+      ],
+      "scale": [
+        0.22000176282087341,
+        0.022,
+        0.044
+      ],
+      "color": "#b5ebea",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Path",
+      "kind": "disc",
+      "position": [
+        -0.57,
+        0.73,
+        0.65
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.39,
+        0.04,
+        0.29
+      ],
+      "color": "#e6c897",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Path",
+      "kind": "disc",
+      "position": [
+        -0.32799999999999996,
+        0.73,
+        0.96
+      ],
+      "rotation": [
+        0,
+        10,
+        0
+      ],
+      "scale": [
+        0.39,
+        0.04,
+        0.29
+      ],
+      "color": "#e6c897",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Path",
+      "kind": "disc",
+      "position": [
+        -0.08599999999999997,
+        0.73,
+        1.27
+      ],
+      "rotation": [
+        0,
+        20,
+        0
+      ],
+      "scale": [
+        0.39,
+        0.04,
+        0.29
+      ],
+      "color": "#e6c897",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Path",
+      "kind": "disc",
+      "position": [
+        0.15600000000000003,
+        0.73,
+        1.58
+      ],
+      "rotation": [
+        0,
+        30,
+        0
+      ],
+      "scale": [
+        0.39,
+        0.04,
+        0.29
+      ],
+      "color": "#e6c897",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Path",
+      "kind": "disc",
+      "position": [
+        0.398,
+        0.73,
+        1.8900000000000001
+      ],
+      "rotation": [
+        0,
+        40,
+        0
+      ],
+      "scale": [
+        0.39,
+        0.04,
+        0.29
+      ],
+      "color": "#e6c897",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Path",
+      "kind": "disc",
+      "position": [
+        0.64,
+        0.73,
+        2.2
+      ],
+      "rotation": [
+        0,
+        50,
+        0
+      ],
+      "scale": [
+        0.39,
+        0.04,
+        0.29
+      ],
+      "color": "#e6c897",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Path",
+      "kind": "disc",
+      "position": [
+        0.882,
+        0.73,
+        2.51
+      ],
+      "rotation": [
+        0,
+        60,
+        0
+      ],
+      "scale": [
+        0.39,
+        0.04,
+        0.29
+      ],
+      "color": "#e6c897",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Path",
+      "kind": "disc",
+      "position": [
+        1.124,
+        0.73,
+        2.82
+      ],
+      "rotation": [
+        0,
+        70,
+        0
+      ],
+      "scale": [
+        0.39,
+        0.04,
+        0.29
+      ],
+      "color": "#e6c897",
+      "group": "Coastline",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Cedar 1",
+      "kind": "pine",
+      "position": [
+        -2.18,
+        1.56,
+        0.35
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.8960000000000001,
+        1.6,
+        0.8960000000000001
+      ],
+      "color": "#167965",
+      "group": "Forest",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Trunk",
+      "kind": "cylinder",
+      "position": [
+        -2.18,
+        0.86,
+        0.35
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.15,
+        0.35,
+        0.15
+      ],
+      "color": "#634136",
+      "group": "Forest",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Cedar 2",
+      "kind": "pine",
+      "position": [
+        -2.55,
+        1.32,
+        1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.6272000000000001,
+        1.12,
+        0.6272000000000001
+      ],
+      "color": "#226052",
+      "group": "Forest",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Trunk",
+      "kind": "cylinder",
+      "position": [
+        -2.55,
+        0.86,
+        1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.15,
+        0.35,
+        0.15
+      ],
+      "color": "#634136",
+      "group": "Forest",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Cedar 3",
+      "kind": "pine",
+      "position": [
+        -1.82,
+        1.195,
+        1.94
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.4872,
+        0.87,
+        0.4872
+      ],
+      "color": "#469b75",
+      "group": "Forest",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Trunk",
+      "kind": "cylinder",
+      "position": [
+        -1.82,
+        0.86,
+        1.94
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.15,
+        0.35,
+        0.15
+      ],
+      "color": "#634136",
+      "group": "Forest",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Cedar 4",
+      "kind": "pine",
+      "position": [
+        1.49,
+        1.505,
+        -1.62
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.8344,
+        1.49,
+        0.8344
+      ],
+      "color": "#167965",
+      "group": "Forest",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Trunk",
+      "kind": "cylinder",
+      "position": [
+        1.49,
+        0.86,
+        -1.62
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.15,
+        0.35,
+        0.15
+      ],
+      "color": "#634136",
+      "group": "Forest",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Cedar 5",
+      "kind": "pine",
+      "position": [
+        2.27,
+        1.38,
+        -0.91
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.6944,
+        1.24,
+        0.6944
+      ],
+      "color": "#226052",
+      "group": "Forest",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Trunk",
+      "kind": "cylinder",
+      "position": [
+        2.27,
+        0.86,
+        -0.91
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.15,
+        0.35,
+        0.15
+      ],
+      "color": "#634136",
+      "group": "Forest",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Cedar 6",
+      "kind": "pine",
+      "position": [
+        2.76,
+        1.17,
+        -0.28
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.4592,
+        0.82,
+        0.4592
+      ],
+      "color": "#469b75",
+      "group": "Forest",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Trunk",
+      "kind": "cylinder",
+      "position": [
+        2.76,
+        0.86,
+        -0.28
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.15,
+        0.35,
+        0.15
+      ],
+      "color": "#634136",
+      "group": "Forest",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Cedar 7",
+      "kind": "pine",
+      "position": [
+        -1.6,
+        1.495,
+        -1.74
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.8232,
+        1.47,
+        0.8232
+      ],
+      "color": "#167965",
+      "group": "Forest",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Trunk",
+      "kind": "cylinder",
+      "position": [
+        -1.6,
+        0.86,
+        -1.74
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.15,
+        0.35,
+        0.15
+      ],
+      "color": "#634136",
+      "group": "Forest",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Cedar 8",
+      "kind": "pine",
+      "position": [
+        0.47,
+        1.2850000000000001,
+        -1.95
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.5880000000000001,
+        1.05,
+        0.5880000000000001
+      ],
+      "color": "#226052",
+      "group": "Forest",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    },
+    {
+      "name": "Trunk",
+      "kind": "cylinder",
+      "position": [
+        0.47,
+        0.86,
+        -1.95
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.15,
+        0.35,
+        0.15
+      ],
+      "color": "#634136",
+      "group": "Forest",
+      "roughness": 0.68,
+      "metalness": 0.04,
+      "hidden": false
+    }
+  ]
+}

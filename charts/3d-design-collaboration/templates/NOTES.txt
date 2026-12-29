@@ -1,0 +1,8 @@
+Open 3D-Design-Collaboration on your computer. Keep the following command running.
+
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "studio.name" . }}-gateway 8788:8080
+
+Visit http://localhost:8788 and look for Synced.
+Check the backend with helm test {{ .Release.Name }} -n {{ .Release.Namespace }}.
+
+Anyone with access to the gateway can edit scenes. Keep it private.

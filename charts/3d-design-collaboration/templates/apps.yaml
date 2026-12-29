@@ -1,0 +1,89 @@
+{{- range $component := list "gateway" "rooms" }}
+{{- $gateway := eq $component "gateway" }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "studio.name" $ }}-{{ $component }}
+  labels:
+    {{- include "studio.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $component }}
+spec:
+  {{- if $gateway }}
+  replicas: {{ $.Values.gateway.replicas }}
+  {{- else }}
+  replicas: 1
+  strategy:
+    type: Recreate
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "studio.labels" $ | nindent 6 }}
+      app.kubernetes.io/component: {{ $component }}
+  template:
+    metadata:
+      labels:
+        {{- include "studio.labels" $ | nindent 8 }}
+        app.kubernetes.io/component: {{ $component }}
+    spec:
+      automountServiceAccountToken: false
+      {{- if $gateway }}
+      volumes:
+        - name: scratch
+          emptyDir:
+            sizeLimit: 512Mi
+      {{- end }}
+      {{- with $.Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: {{ $component }}
+          image: "{{ $.Values.image.repository }}:{{ $.Values.image.tag }}"
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          command: ["{{ $component }}"]
+          securityContext:
+            {{- include "studio.security" $ | nindent 12 }}
+          resources:
+            {{- (index $.Values $component).resources | toYaml | nindent 12 }}
+          {{- if $gateway }}
+          volumeMounts:
+            - { name: scratch, mountPath: /tmp }
+          ports:
+            - { name: http, containerPort: 8080 }
+          env:
+            - name: ROOMS_URL
+              value: http://{{ include "studio.name" $ }}-rooms:50051
+            {{- with $.Values.gateway.mcp.existingSecret }}
+            - name: STUDIO_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ . | quote }}
+                  key: token
+            - name: STUDIO_MCP_SCENE
+              value: {{ $.Values.gateway.mcp.scene | quote }}
+            {{- end }}
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            timeoutSeconds: 3
+            periodSeconds: 4
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+          {{- else }}
+          ports:
+            - { name: grpc, containerPort: 50051 }
+          env:
+            - name: DB_URL
+              value: http://{{ include "studio.name" $ }}-surreal:8000
+            {{- include "studio.env" (dict "root" $ "prefix" "DB_" "pass" "PASSWORD") | nindent 12 }}
+          readinessProbe:
+            grpc: { port: 50051 }
+            periodSeconds: 4
+          startupProbe:
+            tcpSocket: { port: grpc }
+            periodSeconds: 3
+            failureThreshold: 60
+          livenessProbe:
+            tcpSocket: { port: grpc }
+          {{- end }}
+{{- end }}

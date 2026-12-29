@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "studio.name" . }}-surreal
+  labels:
+    {{- include "studio.labels" . | nindent 4 }}
+    app.kubernetes.io/component: surreal
+spec:
+  replicas: 1
+  serviceName: {{ include "studio.name" . }}-surreal
+  selector:
+    matchLabels:
+      {{- include "studio.labels" . | nindent 6 }}
+      app.kubernetes.io/component: surreal
+  template:
+    metadata:
+      labels:
+        {{- include "studio.labels" . | nindent 8 }}
+        app.kubernetes.io/component: surreal
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 65532
+      containers:
+        - name: surreal
+          image: {{ .Values.database.image | quote }}
+          imagePullPolicy: IfNotPresent
+          args: ["start", "--bind", "0.0.0.0:8000", "rocksdb:/data/nexus"]
+          env:
+            {{- include "studio.env" (dict "root" . "prefix" "SURREAL_" "pass" "PASS") | nindent 12 }}
+          ports:
+            - { name: http, containerPort: 8000 }
+          securityContext:
+            {{- include "studio.security" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.database.resources | nindent 12 }}
+          volumeMounts:
+            - { name: boards, mountPath: /data }
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 3
+          startupProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 3
+            failureThreshold: 60
+          livenessProbe:
+            tcpSocket: { port: http }
+  volumeClaimTemplates:
+    - metadata:
+        name: boards
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        {{- with .Values.database.storageClass }}
+        storageClassName: {{ . | quote }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.database.size }}

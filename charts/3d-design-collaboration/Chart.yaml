@@ -1,0 +1,7 @@
+apiVersion: v2
+name: 3d-design-collaboration
+description: 3D-Design-Collaboration with GPUI, gRPC, SurrealDB and Blender Web from PuterLabs
+type: application
+version: 0.6.0
+appVersion: "0.6.0"
+kubeVersion: ">=1.27.0-0"

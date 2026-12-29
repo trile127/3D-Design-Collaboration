@@ -1,0 +1,347 @@
+[
+  {
+    "path": "native/COPYING",
+    "size": 17992,
+    "sha": "8860b2a8afa8c8586992f7f374a099956563a152"
+  },
+  {
+    "path": "native/README.md",
+    "size": 16500,
+    "sha": "a1f0bb33ee6b2ad5b53fed36362d2c1f2bad7a9b"
+  },
+  {
+    "path": "native/asset-loader.mjs",
+    "size": 6930,
+    "sha": "1f7cdd8c6f252960d0c6cc289da4234a36ea487c"
+  },
+  {
+    "path": "native/blender-browser-card-354898ad.png",
+    "size": 748730,
+    "sha": "7a19bbe566327d59402afbefa7f38e951492f0ca"
+  },
+  {
+    "path": "native/blender.js",
+    "size": 453466,
+    "sha": "d8da989e65c5b34029383b7f6aab9d722f8a4b94"
+  },
+  {
+    "path": "native/bootstrap.js",
+    "size": 9349,
+    "sha": "5920e6da898fe6348a63edb1961326c7fc2ad5ea"
+  },
+  {
+    "path": "native/coi-serviceworker.js",
+    "size": 1506,
+    "sha": "7abf0db6b1cd3cb407781e08616f9909f3ad7c31"
+  },
+  {
+    "path": "native/copilot-bridge.mjs",
+    "size": 9549,
+    "sha": "2a22f85254d825f514be0281df3666ff1a24428b"
+  },
+  {
+    "path": "native/copilot_bridge.py",
+    "size": 6412,
+    "sha": "75de9f3c19f254af1ac2a0ce04a1057a879a1f1f"
+  },
+  {
+    "path": "native/favicon.svg",
+    "size": 3812,
+    "sha": "629c608f77cacfb5e6d2791fcad0c138f9ee3992"
+  },
+  {
+    "path": "native/gpu-capture.mjs",
+    "size": 6055,
+    "sha": "73e305c7dddda7aedc23a15a4823dd7285d478bb"
+  },
+  {
+    "path": "native/index.html",
+    "size": 14922,
+    "sha": "4929942aa77c75650828f02a24cff5777defc28b"
+  },
+  {
+    "path": "native/manifest.json",
+    "size": 93,
+    "sha": "c1f6eda02cb55d538ec6eccc6e5f8cd378021340"
+  },
+  {
+    "path": "native/preview.css",
+    "size": 1135,
+    "sha": "0b51046fef74e577b55a5bfbcc888739839004d0"
+  },
+  {
+    "path": "native/runtime-manifest.json",
+    "size": 186092,
+    "sha": "5272c37bc9e08bd2d7e1bb087aea2a8f5a9cd2b0"
+  },
+  {
+    "path": "native/shader-compat.mjs",
+    "size": 7860,
+    "sha": "a7968683869c61c0226ae562b0c0488dc242791b"
+  },
+  {
+    "path": "native/startup.mjs",
+    "size": 4422,
+    "sha": "152a5ff6b2e5d3d5885944d4c6274415f5af9059"
+  },
+  {
+    "path": "native/upstream-artifacts.json",
+    "size": 13474,
+    "sha": "1b0b0a0d6e683503a7effe25bb86e1f8fb852d72"
+  },
+  {
+    "path": "native/assets/index-C7fpELON.css",
+    "size": 8568,
+    "sha": "8bdd41eebcc488585eacea964296bba90426b659"
+  },
+  {
+    "path": "native/assets/index-H44TIe2s.js",
+    "size": 16067,
+    "sha": "5ba1ed94167979ae7b304085d363bac66db113da"
+  },
+  {
+    "path": "native/runtime/assets-000-8ccdffc41d466c7c.gz",
+    "size": 690898,
+    "sha": "98981d3c49873d41ff062a9cef7dda99407e43ad"
+  },
+  {
+    "path": "native/runtime/assets-001-b62189b10cb48900.gz",
+    "size": 684111,
+    "sha": "556200cf93dc237865673f6c33d6d8574e8b9817"
+  },
+  {
+    "path": "native/runtime/assets-002-7c31ffac39043bf1.gz",
+    "size": 1241747,
+    "sha": "d481bab879aed4ca16c3a1006d2f79dccef4216a"
+  },
+  {
+    "path": "native/runtime/assets-003-221d2756f1fa4909.gz",
+    "size": 3937135,
+    "sha": "0fcac27729b12ad44b530bc9d18f9b94f96511af"
+  },
+  {
+    "path": "native/runtime/assets-004-143318009cea57bb.gz",
+    "size": 4160768,
+    "sha": "de2d6fba3386c83c2dc97a835bad623a82202c44"
+  },
+  {
+    "path": "native/runtime/assets-005-b0b03d39af4c4d8a.gz",
+    "size": 1572227,
+    "sha": "bd9d37158a10105a7d1e006d52762205a6ce90b6"
+  },
+  {
+    "path": "native/runtime/assets-006-9001c804af401be6.gz",
+    "size": 1274683,
+    "sha": "80bd375bc8285e3cf23c5027c788e14dd3dd7b59"
+  },
+  {
+    "path": "native/runtime/assets-007-9fd32996790f8a42.gz",
+    "size": 3040545,
+    "sha": "b6432ee5de976269433e4ecc9ad24fcd9554f2a0"
+  },
+  {
+    "path": "native/runtime/assets-008-028cb02202d25cd6.gz",
+    "size": 2984931,
+    "sha": "d047ecf60268217a418f945391f0a0b1c2b772bd"
+  },
+  {
+    "path": "native/runtime/assets-009-dac6fcc8eff9ec92.gz",
+    "size": 4189082,
+    "sha": "32cddc0a51488adb4f50ab7506202b0227c05251"
+  },
+  {
+    "path": "native/runtime/assets-010-775017f8b90992f0.gz",
+    "size": 4195602,
+    "sha": "1ce1f5e2f02b349a289ed6acf96233873f87271b"
+  },
+  {
+    "path": "native/runtime/assets-011-1ee4397c9b195d9a.gz",
+    "size": 4193488,
+    "sha": "2d07474ef1e27f195c3d87dc32dc8c0984c2bd7d"
+  },
+  {
+    "path": "native/runtime/assets-012-32481d421eb3974b.gz",
+    "size": 2370585,
+    "sha": "f841615170ddfd8ded75861a5c2349d88a1e0314"
+  },
+  {
+    "path": "native/runtime/assets-013-68777dfd71245756.gz",
+    "size": 2137601,
+    "sha": "8a62935b109d3f771101372ed870d67fd99a03a1"
+  },
+  {
+    "path": "native/runtime/assets-014-9c9ab303fb17cb2a.gz",
+    "size": 1000435,
+    "sha": "f0fa702f6028b756fa07a27b764084f9916e5765"
+  },
+  {
+    "path": "native/runtime/assets-015-1cca600e5d9f4717.gz",
+    "size": 965039,
+    "sha": "921a4ec069cf00f7a97e88373fc958719d982c8c"
+  },
+  {
+    "path": "native/runtime/assets-016-1039ab71265317df.gz",
+    "size": 928745,
+    "sha": "2c29117483ba2bcedec6724b1ee139db70937cbc"
+  },
+  {
+    "path": "native/runtime/shaders-000-6263e7495f854413.gz",
+    "size": 711642,
+    "sha": "64a7428648be5676e1295d7e90acef074706f2d1"
+  },
+  {
+    "path": "native/runtime/wasm-000-323abe142557d166.gz",
+    "size": 1347948,
+    "sha": "f46e957ee3ee04ee560f7b68fbfdc455c0e3ad1f"
+  },
+  {
+    "path": "native/runtime/wasm-001-fd3843781bdb7af2.gz",
+    "size": 1078523,
+    "sha": "ecdeb434205f6913fc32edcbbe9c4fd558abf227"
+  },
+  {
+    "path": "native/runtime/wasm-002-e3e9dceae9491a48.gz",
+    "size": 970180,
+    "sha": "751b08cc57ba512a5cc32e3f8eac597c61575d5c"
+  },
+  {
+    "path": "native/runtime/wasm-003-dfb21b502e67d984.gz",
+    "size": 844774,
+    "sha": "a2e790f218b0970407e7cd762bf0ba76b4349164"
+  },
+  {
+    "path": "native/runtime/wasm-004-042e731f90246d35.gz",
+    "size": 1163895,
+    "sha": "601e0dffd9bcd97aded0f58074caa58dcef5d7be"
+  },
+  {
+    "path": "native/runtime/wasm-005-11b7378046704f88.gz",
+    "size": 707669,
+    "sha": "8cefc8bf8fadcef11d192edcef40f6a796aabb60"
+  },
+  {
+    "path": "native/runtime/wasm-006-3c66e6ee146f6cba.gz",
+    "size": 1056638,
+    "sha": "c3751432042634f52e932c640ea1898c7fd9d7f2"
+  },
+  {
+    "path": "native/runtime/wasm-007-e92f97a97414b474.gz",
+    "size": 682885,
+    "sha": "39c3959014a932dd7799bdeed864a4658858f0b4"
+  },
+  {
+    "path": "native/runtime/wasm-008-78f3cbe45d80affd.gz",
+    "size": 416795,
+    "sha": "df3798b0fc747b0b0da6ed7da51006e319c38225"
+  },
+  {
+    "path": "native/runtime/wasm-009-4cb4b32b44cdd155.gz",
+    "size": 891762,
+    "sha": "3e301d02217b6324096a448ba5cbdfdbe1e0f67e"
+  },
+  {
+    "path": "native/runtime/wasm-010-fe2918d347ef4692.gz",
+    "size": 1143116,
+    "sha": "f498984fc32092bc55b8a1ec8bf74a9650bb2e73"
+  },
+  {
+    "path": "native/runtime/wasm-011-4252c4f000556d21.gz",
+    "size": 1290228,
+    "sha": "3567508ce6e6476808528779654d238254378b13"
+  },
+  {
+    "path": "native/runtime/wasm-012-d53007c1e80a329e.gz",
+    "size": 1232077,
+    "sha": "81d77da17497ffddcb604f9f7a46497fc54752c1"
+  },
+  {
+    "path": "native/runtime/wasm-013-63b40ddfd0a1cb40.gz",
+    "size": 1088197,
+    "sha": "636c8fd42ad62d001d7968e886673274af3513e1"
+  },
+  {
+    "path": "native/runtime/wasm-014-69ec8770bd298191.gz",
+    "size": 1266475,
+    "sha": "0daf554b4a1290787c6618eea75f2979828c2fff"
+  },
+  {
+    "path": "native/runtime/wasm-015-08fd4699d942a349.gz",
+    "size": 1164606,
+    "sha": "2d04f8517e7282e2e862d52cdaba25a00013088a"
+  },
+  {
+    "path": "native/runtime/wasm-016-fd8a391d5b02b3c6.gz",
+    "size": 1218830,
+    "sha": "c35067e0d3b74708970df4d3bcfaa4e9216e32c9"
+  },
+  {
+    "path": "native/runtime/wasm-017-1b28650639392cff.gz",
+    "size": 953131,
+    "sha": "76cb1bebb3610180b46a3b8ce420cee164db9ba1"
+  },
+  {
+    "path": "native/runtime/wasm-018-7663460324036ea4.gz",
+    "size": 1114918,
+    "sha": "1e56336268a2538f5849e3a6bae90e667f397c4d"
+  },
+  {
+    "path": "native/runtime/wasm-019-4edc7c54a873e4b2.gz",
+    "size": 983735,
+    "sha": "03b74f94936d54cd9ca011f1f89916d442c6a681"
+  },
+  {
+    "path": "native/runtime/wasm-020-099834b16ed64a82.gz",
+    "size": 1084369,
+    "sha": "6d478738879b0340481d0d478a382bf5302c3dc8"
+  },
+  {
+    "path": "native/runtime/wasm-021-59d457f783d99e5b.gz",
+    "size": 950490,
+    "sha": "2c667e0479bc400a0e47be59048b002aa6e6f2f9"
+  },
+  {
+    "path": "native/runtime/wasm-022-763ecec92bc9efe5.gz",
+    "size": 989998,
+    "sha": "e74979fa874d64b17d254c5897f9c979cad9a4a3"
+  },
+  {
+    "path": "native/runtime/wasm-023-d7fb91eca5a47173.gz",
+    "size": 1268018,
+    "sha": "97882dc3803547457e5c21fcfc8a003ff91886d1"
+  },
+  {
+    "path": "native/runtime/wasm-024-304fd0ae813ebf0b.gz",
+    "size": 1672797,
+    "sha": "0aa40f3735ef42f2edc412f6b872c287e652a35f"
+  },
+  {
+    "path": "native/runtime/wasm-025-3fe773be38623767.gz",
+    "size": 804641,
+    "sha": "b318619eff487924e2e2d821946f8fc4781e91c6"
+  },
+  {
+    "path": "native/runtime/wasm-026-5bf74df4da94601d.gz",
+    "size": 1730560,
+    "sha": "275578c0a7420623264032e61b29ae49ea18bf06"
+  },
+  {
+    "path": "native/runtime/wasm-027-8c4bee6074029782.gz",
+    "size": 1970333,
+    "sha": "0dc360a922b73cf690a3933ad9acddae2c957286"
+  },
+  {
+    "path": "native/runtime/wasm-028-7c9a261af68ca3bb.gz",
+    "size": 657145,
+    "sha": "ea3e83937ea09ec3421172b66e89070f01465eaa"
+  },
+  {
+    "path": "native/runtime/wasm-029-1cabd933caecb296.gz",
+    "size": 1440445,
+    "sha": "f67d14879dd2c61b88825595b9a03694b67f69d9"
+  },
+  {
+    "path": "native/runtime/wasm-030-6b48cdf113fefc4d.gz",
+    "size": 410771,
+    "sha": "929705d34fb7218c9c604c8358b613e71dbcf3da"
+  }
+]

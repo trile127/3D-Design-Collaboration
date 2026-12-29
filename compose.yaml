@@ -1,0 +1,80 @@
+name: 3d-design-collaboration
+services:
+  volume-init:
+    image: busybox:1.37
+    command: ["chown", "65532:65532", "/data"]
+    volumes:
+      - boards:/data
+    network_mode: none
+    restart: "no"
+  surreal:
+    image: surrealdb/surrealdb:v2.3.10
+    user: "65532:65532"
+    command: ["start", "--bind", "0.0.0.0:8000", "rocksdb:/data/nexus"]
+    environment:
+      SURREAL_USER: nexus
+      SURREAL_PASS: ${STUDIO_DB_PASSWORD:-${NEXUS_DB_PASSWORD:-nexus-local-only}}
+    volumes:
+      - boards:/data
+    depends_on:
+      volume-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "/surreal", "is-ready", "--endpoint", "http://127.0.0.1:8000"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  rooms:
+    image: 3d-design-collaboration:0.6.0
+    build: .
+    command: ["rooms"]
+    environment:
+      DB_URL: http://surreal:8000
+      DB_USER: nexus
+      DB_PASSWORD: ${STUDIO_DB_PASSWORD:-${NEXUS_DB_PASSWORD:-nexus-local-only}}
+    depends_on:
+      surreal:
+        condition: service_healthy
+    restart: unless-stopped
+  gateway:
+    image: 3d-design-collaboration:0.6.0
+    pull_policy: never
+    command: ["gateway"]
+    environment:
+      ROOMS_URL: http://rooms:50051
+      STUDIO_MCP_TOKEN: ${STUDIO_MCP_TOKEN:-}
+      STUDIO_MCP_SCENE: ${STUDIO_MCP_SCENE:-}
+    ports:
+      - "127.0.0.1:${STUDIO_PORT:-${NEXUS_PORT:-8787}}:8080"
+    depends_on:
+      - rooms
+    restart: unless-stopped
+  agent:
+    image: 3d-design-collaboration-agent:0.6.0
+    build:
+      context: .
+      target: agent
+    profiles: ["tools"]
+    environment:
+      STUDIO_URL: http://gateway:8080
+    stdin_open: true
+  browser:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: tests/browser.Dockerfile
+    network_mode: service:gateway
+    shm_size: 1gb
+    depends_on:
+      - gateway
+  smoke:
+    image: node:24-bookworm-slim
+    profiles: ["test"]
+    volumes:
+      - ./tests:/tests:ro
+    command: ["node", "/tests/smoke.mjs", "http://gateway:8080"]
+    depends_on:
+      - gateway
+volumes:
+  boards:
