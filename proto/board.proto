@@ -13,6 +13,8 @@ message Input {
     Edit edit = 2;
     Presence presence = 3;
     Claim claim = 4;
+    string motion = 5;
+    Edit suggest = 6;
   }
 }
 
@@ -54,6 +56,8 @@ message Event {
     string ready = 3; // this connection's session id, sent after replay
     Lease lease = 4;
     Conflict conflict = 5;
+    string motion = 7;
+    Edit suggest = 8;
     Record seed = 6; // Sparse checkpoint records, before contiguous tail.
   }
 }

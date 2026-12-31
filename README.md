@@ -2,7 +2,7 @@
 
 Edit a shared 3D scene in your browser. Use Blender Web for modeling or the GPUI editor for quick changes. Both open the same scene. You can invite people and AI agents.
 
-[Start on your computer](#start-on-your-computer) · [View history](#save-a-checkpoint-or-view-an-earlier-version) · [Connect an agent](docs/agents.md) · [Use Kubernetes](charts/3d-design-collaboration/README.md) · [How it works](architecture.md)
+[Start on your computer](#start-on-your-computer) · [Animate and render](docs/animation.md) · [View history](#save-a-checkpoint-or-view-an-earlier-version) · [Connect an agent](docs/agents.md) · [Use Kubernetes](charts/3d-design-collaboration/README.md) · [How it works](architecture.md)
 
 ## Start on your computer
 
@@ -20,17 +20,36 @@ docker compose ps
 ~~~
 
 4. Open [Beacon Point in Blender Web](http://localhost:8787/native/?scene=beacon-point) and click **Launch Blender**. Use desktop Chrome or Edge with graphics acceleration and WebGPU.
-5. Move a cube or another object. Click **Sync now** and wait for **Synced**. Open [the same scene in GPUI](http://localhost:8787/) to see the change.
+5. On a new installation, click **Add beacon animation** on the bottom bar. Choose **Dusk preview** to watch the lighthouse on your own. Choose **Play beacon** to start the shared timeline for everyone in the room. The lantern turns once every 10.4 seconds. Click **Pause beacon** before editing.
+6. Move an object. Click **Sync now** and wait for **Synced**. Open [the same scene in GPUI](http://localhost:8787/?scene=beacon-point) to see the change and the glowing beam.
 
 If Blender cannot start, use GPUI. It needs WebGL2. Select **Signal red** in the object list and choose a color under **Material**. GPUI saves your changes automatically.
 
+![The Beacon Point lighthouse with a rotating beam over the water at dusk](docs/dusk.png)
+
+Drag to orbit the island and scroll to zoom. Click **Close** or press **Esc** to return to the editor.
+
 ![3D-Design-Collaboration editing the 88-object Beacon Point lighthouse scene](docs/studio.png)
+
+## What you can do
+
+| Task | Where to start |
+| --- | --- |
+| Save and review an earlier scene | [History → Save checkpoint](#save-a-checkpoint-or-view-an-earlier-version) |
+| Share keyframes and a playhead | [Animation & tools → Animate](docs/animation.md#make-a-cube-move) |
+| Reserve one bone or a frame range | [Animate → Reserve frames](docs/animation.md#reserve-a-bone-or-a-range) |
+| Run Python on a copy of the scene | [Python → Run Python](docs/animation.md#run-python-on-a-copy) |
+| Compare an agent’s proposed change with the original | [Review → Approve change or Reject](docs/agents.md) |
+| Render a PNG sequence across workers | [Render → Render frames](docs/animation.md#export-or-render) |
+| Make an alternative animation, merge it or restore a revision | [Versions → Create branch](docs/animation.md#try-another-take-and-merge-it) |
+
+In Blender Web, look for **Animation & tools** along the bottom. In GPUI, look in the lower left of the viewport. If you see **Review (1) · Animation**, a proposal is waiting. The separate **Review** button next to **Sync now** handles conflicting object edits.
 
 ## Keep existing scenes when upgrading
 
 Keep your previous `.env` file, database password, port and Docker Compose project name. Versions before 0.4 used `nexus` by default. If you used that name, keep `COMPOSE_PROJECT_NAME=nexus` in `.env`. New installations use `3d-design-collaboration`.
 
-Save open files, then run `docker compose up --build -d`. Reload each editor tab. Rebuild the agent image if you use it. **Do not run `docker compose down -v`. It deletes the database volume.**
+Save open files, then run `docker compose up --build -d`. Reload each editor tab. Run `docker compose build agent` if you use the local agent. Version 0.7 requires approval for MCP object changes. Update your agent command to use the new image. The upgrade adds tables for animation and proposals. It keeps the existing scene history. **Do not run `docker compose down -v`. It deletes the database volume.**
 
 ## Collaborate in Blender directly
 
@@ -46,6 +65,7 @@ Click **Copy scene link**. Send the link to someone who can reach your server. E
 | **Review** | Check a conflict. **Save as copy** keeps your work in another object. **Use shared version** discards your local change. |
 | **History** | Name a revision or open a saved version. |
 | **Connect AI** | Copy the scene’s MCP address or Docker command for your AI client. |
+| **Animation & tools** | Edit animation, review proposals, run Python and render. |
 
 To open Blender from GPUI, wait for **Synced**, then choose **Open in Blender**. On smaller screens, use **Export → Open in browser Blender**. Allow the new tab and click **Launch Blender**. You can close GPUI once Blender connects.
 
@@ -92,7 +112,7 @@ The server saves every change it accepts. You can name a revision so you can fin
 
 **In [the GPUI editor](http://localhost:8787/)**, press **H**. Pick a saved revision from the list, drag the slider or click **Play**. Choose **Save checkpoint** at the latest revision. If the button is unavailable, return to the latest revision and wait for the editor to finish saving.
 
-A checkpoint covers the shared scene. It excludes unsynced changes and Blender data such as rigs and animation. Save a separate .blend file for those. Reviewing history does not roll back the shared scene.
+A scene checkpoint covers saved objects. **Animation & tools → Versions** keeps animation history separately. Save your local .blend file to keep rigs and other Blender details. Reviewing scene history leaves the live version unchanged.
 
 ## Controls
 
@@ -119,13 +139,13 @@ docker compose build agent
 docker compose run --rm --no-deps agent --scene agent-lab --name StudioBot --demo
 ~~~
 
-A purple sphere confirms that the agent can edit the scene. The demo uses a fixed command. To use a model, follow the [agent guide](docs/agents.md).
+Open **Review (1) · Animation**. Compare the proposed sphere with the current scene and choose **Approve change**. A purple sphere called **Agent marker** should appear. Choose **Reject** to leave the scene unchanged. The demo uses a fixed command. To use a model, follow the [agent guide](docs/agents.md).
 
 ## Choose a file format
 
 | Export | Use it for | What it contains |
 | --- | --- | --- |
-| `.blend` | Continue modeling in Blender | Separate visible mesh objects with transforms and basic materials. Created by headless Blender in the gateway. |
+| `.blend` | Continue modeling in Blender | Visible meshes, basic materials and object transform keys from the current branch. Scene history exports use the saved static pose. |
 | `.glb` | A glTF-compatible viewer or game engine | Visible meshes, transforms and materials in one binary file |
 | `.obj` | Geometry interchange | Visible mesh geometry without a material library |
 | `.json` | Copy objects into another scene | Object properties, including hidden objects. History and locks stay with the original scene. |
@@ -135,7 +155,7 @@ In GPUI, choose **Import** to load [the sample scene](docs/Beacon-Point.json). E
 - GPUI accepts its own JSON format only, up to 256 objects and 1 MiB per file.
 - Blender export accepts up to 256 visible meshes and 16 MiB per request. A linked project also counts hidden meshes.
 - Each shared mesh can have up to 4,096 vertices, 8,192 triangles and 380 KiB of geometry. Split large meshes. Apply negative scales and any modifiers you want others to see.
-- The app shares names, transforms, visibility, triangle geometry, one UV map and basic material settings. Keep a .blend file for textures, extra UV maps, shader graphs, rigs, animation, lights and cameras.
+- The app shares names, transforms, visibility, triangles, one UV map, basic materials and [supported keyframes](docs/animation.md). Save a local .blend file for textures, extra UV maps, shader graphs, rigs, custom animation curves, lights and cameras.
 
 ## Stop, resume and back up
 
@@ -146,7 +166,7 @@ docker compose stop
 docker compose start
 ~~~
 
-`docker compose down` removes containers but keeps the database volume. Run `docker compose up -d` to start again. Back up the volume to preserve history. A JSON export only copies the scene.
+`docker compose down` removes containers but keeps the database volume. Run `docker compose up -d` to start again. Back up the `boards` volume to preserve scene and animation history. The `frames` volume holds temporary render jobs. A JSON export only copies the scene.
 
 GPUI keeps unsent edits in browser storage. When you reconnect, wait for **Synced** and review **Conflicts**. In Blender, keep the tab open until sync finishes.
 
@@ -165,7 +185,7 @@ GPUI keeps unsent edits in browser storage. When you reconnect, wait for **Synce
 If the Blender Web download fails, build the smaller version. You can still use GPUI and export .blend files.
 
 ~~~sh
-docker compose build --build-arg WITH_BLENDER_WEB=0 rooms
+docker compose build --build-arg WITH_BLENDER_WEB=0 rooms python queue renderer
 docker compose up -d --no-build
 ~~~
 
@@ -184,6 +204,16 @@ With Node 24, run `node tests/scene.mjs` to test conflicting edits and export. T
 
 For HTTP tools, set `STUDIO_MCP_TOKEN` in the test `.env` and leave `STUDIO_MCP_SCENE` empty. Run `node --env-file=.env tests/mcp.mjs`.
 
+To verify animation history, use a new test scene. Start two render workers for the distribution test.
+
+~~~sh
+docker compose up -d --scale renderer=2
+node tests/motion.mjs
+node tests/workers.mjs
+~~~
+
+The motion test prints its scene ID. Restart the test room service and run `node tests/motion.mjs SCENE_ID --verify` with that ID. This also checks that a pending proposal survives a restart.
+
 ### Optional WebGPU test
 
 Use Edge with WebGPU on a desktop. Set `CHANNEL=chrome` to use Chrome.
@@ -192,6 +222,8 @@ Use Edge with WebGPU on a desktop. Set `CHANNEL=chrome` to use Chrome.
 npm install --prefix tests --no-save --package-lock=false playwright-core
 node tests/blender.cjs
 node tests/blender.cjs --direct
+node tests/animation.cjs
+node tests/beacon.cjs
 ~~~
 
 Run `node tests/undo.cjs` for manual sync. Run `node tests/undo.cjs --live` to check undo and redo with Live sync on. The test uses a separate copy of the lighthouse scene. Run `node tests/history.cjs SCENE_ID` on the verified checkpoint scene to review an earlier revision. For a two-tab test with an HTTP agent, run `node --env-file=.env tests/blender.cjs --direct --mcp`.

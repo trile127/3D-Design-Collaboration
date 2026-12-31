@@ -26,7 +26,7 @@ services:
       retries: 20
     restart: unless-stopped
   rooms:
-    image: 3d-design-collaboration:0.6.0
+    image: 3d-design-collaboration:0.7.0
     build: .
     command: ["rooms"]
     environment:
@@ -38,11 +38,13 @@ services:
         condition: service_healthy
     restart: unless-stopped
   gateway:
-    image: 3d-design-collaboration:0.6.0
+    image: 3d-design-collaboration:0.7.0
     pull_policy: never
     command: ["gateway"]
     environment:
       ROOMS_URL: http://rooms:50051
+      PYTHON_URL: http://python:8091
+      RENDER_URL: http://queue:8090
       STUDIO_MCP_TOKEN: ${STUDIO_MCP_TOKEN:-}
       STUDIO_MCP_SCENE: ${STUDIO_MCP_SCENE:-}
     ports:
@@ -50,8 +52,48 @@ services:
     depends_on:
       - rooms
     restart: unless-stopped
+  python:
+    image: studio-python:0.7.0
+    build: { context: ./workers, dockerfile: python.Dockerfile }
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment: { RAYON_NUM_THREADS: "2" }
+    tmpfs: ["/tmp:size=256m,noexec,nosuid,nodev"]
+    pids_limit: 32
+    mem_limit: 1g
+    cpus: 2
+    restart: unless-stopped
+  render-init:
+    image: busybox:1.37
+    command: ["chown", "65532:65532", "/data"]
+    volumes: ["frames:/data"]
+    network_mode: none
+  queue:
+    image: studio-queue:0.7.0
+    build: { context: ., target: queue }
+    depends_on:
+      render-init:
+        condition: service_completed_successfully
+    volumes: ["frames:/data"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+  renderer:
+    image: studio-renderer:0.7.0
+    build: { context: ., target: renderer }
+    depends_on: [queue]
+    environment: { RENDER_URL: "http://queue:8090" }
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:size=256m,noexec,nosuid,nodev"]
+    mem_limit: 1536m
+    cpus: 2
+    restart: unless-stopped
   agent:
-    image: 3d-design-collaboration-agent:0.6.0
+    image: 3d-design-collaboration-agent:0.7.0
     build:
       context: .
       target: agent
@@ -78,3 +120,4 @@ services:
       - gateway
 volumes:
   boards:
+  frames:

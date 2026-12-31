@@ -29,12 +29,24 @@ async function rpc(method, params = {}, agent = 'Ada') {
   assert.equal(data.id, id)
   return data
 }
-const tool = async (name, args = {}, agent) => {
+const propose = async (name, args = {}, agent) => {
   const { result, error } = await rpc('tools/call', { name, arguments: args }, agent)
   assert.ifError(error)
   if (result.isError) throw Error(result.content[0].text)
   return JSON.parse(result.content[0].text)
 }
+const approve = async (result) => {
+  if (result.status !== 'pending') return result
+  const pending = await until((e) => e.suggest?.id === result.proposal)
+  assert.equal(
+    events.some((e) => e.record?.edit.id === result.proposal),
+    false,
+  )
+  ws.send(JSON.stringify({ motion: JSON.stringify({ op: 'approve', id: pending.suggest.id }) }))
+  const { record } = await until((e) => e.record?.edit.id === result.proposal)
+  return { id: result.id, version: record.edit.id, revision: record.seq }
+}
+const tool = async (...args) => approve(await propose(...args))
 const ref = ({ id, version }) => ({ id, version })
 assert.equal((await send({}, { authorization: '' })).status, 401)
 assert.equal((await send({}, { authorization: 'Bearer incorrect' })).status, 401)
@@ -84,12 +96,16 @@ try {
   await assert.rejects(tool('update_object', { ...ref(cube), name: 'Busy' }), /editing|busy/i)
   ws.send(JSON.stringify({ claim: { target: id, release: true } }))
   await until((e) => e.lease?.owner === '')
-  const race = await Promise.allSettled(
-    ['Ada', 'Bo'].map((agent) => tool('update_object', { ...ref(cube), name: agent }, agent)),
+  const [a, b] = await Promise.all(
+    ['Ada', 'Bo'].map((agent) => propose('update_object', { ...ref(cube), name: agent }, agent)),
   )
-  assert.equal(race.filter((x) => x.status === 'fulfilled').length, 1)
-  assert.match(race.find((x) => x.status === 'rejected').reason.message, /stale|newer/i)
-  const win = race.find((x) => x.status === 'fulfilled').value
+  assert.equal((await tool('read_object', { id })).name, 'Shared')
+  const win = await approve(a)
+  ws.send(JSON.stringify({ motion: JSON.stringify({ op: 'approve', id: b.proposal }) }))
+  await until((e) => e.motion && JSON.parse(e.motion).message?.includes('newer'))
+  ws.send(JSON.stringify({ motion: JSON.stringify({ op: 'reject', id: b.proposal }) }))
+  await until((e) => e.motion && JSON.parse(e.motion).status === 'rejected')
+  assert.equal((await tool('read_object', { id })).name, 'Ada')
   console.log(
     'PASS WebSocket reservation, independent MCP clients racing on a single version, geometry audit',
   )

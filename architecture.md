@@ -18,11 +18,15 @@ Each person opens a copy of the scene in a browser. The Rust room service checks
 | [Browser storage](web/sync.js) | Keeps a local copy of saved changes, unsent edits and conflicts in IndexedDB. |
 | [Axum gateway](src/bin/gateway.rs) | Serves the app on port 8080. Connects browser WebSockets to the room service over gRPC. |
 | [Room service](src/bin/rooms.rs) | Checks edits, sets their order and sends saved changes to connected clients. Listens on port 50051. |
-| [Database client](src/store.rs) | Reads and writes scene history through the SurrealDB JSON-RPC API on port 8000. |
+| [Database client](src/store.rs) | Reads and writes history and proposals through the SurrealDB JSON-RPC API on port 8000. |
+| [Animation](src/motion.rs) | Checks tracks, locks, branches and merges inside the room service. |
+| [Python worker](workers/python_worker.py) | Runs a fresh Python WebAssembly instance per request on port 8091. |
+| [Render queue](workers/queue.py) | Assigns frames to workers and stores PNGs on its own volume. Listens on port 8090. |
+| [Render workers](workers/renderer.py) | Run a separate Blender process for each frame. |
 
 ## Two editors, one object
 
-Alice moves a roof while an agent tries to repaint it. Both started with the same version. A reservation covers the entire roof, including its shape and color.
+Alice moves a roof while an agent proposes repainting it. The proposal needs approval. Both started with the same version. A reservation covers the entire roof, including its shape and color.
 
 ~~~mermaid
 sequenceDiagram
@@ -33,9 +37,10 @@ sequenceDiagram
     A->>R: Claim roof
     R-->>A: Lease for 8 seconds
     R-->>B: Alice holds roof
-    B->>R: Paint roof based on V1
+    B->>R: Propose paint based on V1
     R-->>B: Busy
-    B->>R: Move a different tree
+    B->>R: Propose a change to a tree
+    A->>R: Approve the tree change
     R->>D: Append tree change
     D-->>R: Saved
     R-->>A: Tree changed
@@ -44,10 +49,11 @@ sequenceDiagram
     D-->>R: Saved
     R-->>A: Accepted V2 and release
     R-->>B: Roof V2 and release
-    B->>R: Retry old paint based on V1
+    B->>R: Retry old paint proposal based on V1
     R-->>B: Stale version
     B->>B: Re-read V2 and keep the new position
-    B->>R: Submit paint based on V2
+    B->>R: Propose paint based on V2
+    A->>R: Approve paint on V2
 ~~~
 
 The server grants a reservation for eight seconds. The editor asks to renew it every 2.3 seconds while work continues. The server releases it after a successful edit, a disconnect, an explicit release or a timeout.
@@ -107,13 +113,13 @@ The GPUI editor shows a saved revision by starting with the initial scene and ap
 
 When GPUI reconnects, it compares the IDs in local history with the server’s records. If they differ, it stops syncing. Export your local work before clearing browser storage. A rejected draft stays under **Conflicts** until you resolve it.
 
-Camera position, display settings and undo lists stay on each device. The server shares names, selections and temporary previews while users are connected. It saves only the final edit.
+Camera position, display settings and undo lists stay on each device. The server shares names, selections and temporary previews while users are connected. Temporary previews disappear when a participant leaves. The room stores accepted object edits and pending proposals separately.
 
 ## Blender and file interchange
 
 [Blender Web](web/studio_launch.py) can open a scene directly. You can close GPUI after Blender connects. The gateway starts a separate copy of Blender without a window to build a .blend file. [The converter](export_blend.py) receives numbers and names. It accepts no scripts or file paths from users.
 
-A linked file includes hidden objects. Each object has an ID and a version. A normal export includes visible objects only. The converter rotates the scene from the editor’s Y-up coordinates to Blender’s Z-up coordinates. Local mesh coordinates stay the same.
+A linked file includes hidden objects. Each object has an ID and a version. A normal export includes visible objects only. Animated .blend exports use an extra parent to convert axes while preserving full turns in Euler rotation keys. The converter rotates the scene from the editor’s Y-up coordinates to Blender’s Z-up coordinates. Local mesh coordinates stay the same.
 
 ~~~mermaid
 sequenceDiagram
@@ -146,6 +152,37 @@ The script groups local mesh changes it sees during one check. It keeps the valu
 
 When another user changes an object, the script drops undo and redo steps through the last step that touched that object. It also checks the current values before applying a step. With **Live sync** on, the tab sends the result after a short pause. Otherwise the user can save or click **Sync now**. A shared revision stays in the saved history after someone undoes it.
 
+## Animation and locks
+
+[The browser timeline](web/motion.js) uses the same WebSocket and gRPC stream as scene edits. The `motion` field carries JSON commands and replies. A new tab sends `sync` to get the current branches, their keys, the latest 50 revision summaries, reservations and playhead. Each tab chooses its own branch. The shared playhead runs at 24 fps. The server measures elapsed time with a monotonic clock. Tabs advance locally between play, pause and seek events.
+
+[The Blender bridge](web/studio_motion.py) reads position, Euler rotation and scale curves. It uses the object ID, bone name and integer frame as the key address. A blank bone name means the object itself. The bridge converts object coordinates between Y up and Z up. It uses bone coordinates relative to the rig. It keeps the rest transform separate so playback cannot publish a series of object moves. The Docker build joins the animation and mesh scripts into one local Blender startup script.
+
+A reservation covers a branch, object, bone and inclusive frame interval. A wildcard covers all tracks on the object. The server checks every changed key, including keys changed by a merge or restore. It rejects the whole patch if any key belongs to another editor’s reservation. It also blocks deleting that object. Other branches and disjoint intervals remain editable. The tab renews its reservation before the 12-second timeout. Disconnecting releases it.
+
+The room writes one `animation_event` row per revision. The unique index covers the room and revision number. A row holds the author, time, label, branch, parent revisions and changed keys. A null pose removes a key. During recovery the room replays the patches in order. It checks the sequence and parent links before serving the scene. The scene checkpoint and animation log use separate revision numbers.
+
+- A regular edit names the branch revision the editor saw. A newer revision can still accept it if the intervening changes affected other keys.
+- A fork starts from a parent revision. A merge compares both heads with their latest common ancestor. Matching values merge directly. Conflicting keys go back to the reviewer. The server checks both heads again when the reviewer chooses a side. If there are multiple independent merge bases, it asks for a manual fork.
+- A restore applies the difference between the selected revision and the current branch as a new patch. It preserves earlier versions.
+
+The room keeps the animation log in memory while a scene is active. Large histories increase memory use and restart time. Backup and restore must include `animation_event` as well as `board_event`, `scene_checkpoint` and `scene_proposal`.
+
+## Python and rendering
+
+The [gateway](src/bin/gateway.rs) forwards only the public operations below. It uses fixed internal service addresses. Neither the worker registration nor the frame upload route is available through this proxy.
+
+| Call | Purpose |
+| --- | --- |
+| `POST /api/python` | Run Python on a submitted scene copy and return printed text. |
+| `POST /api/render` | Queue a copy of the visible meshes, animation keys and frame interval. |
+| `GET /api/render/{id}` | List frame states, attempt counts and worker names. |
+| `GET /api/render/{id}/{frame}` | Download a finished PNG. |
+
+The Python service compiles the pinned CPython 3.12 WASI module at startup. The [image build](workers/python.Dockerfile) verifies the `@antonz/python-wasi` archive and retains its license and README. Each request gets a new subprocess and Wasmtime store. The guest receives JSON on standard input. The worker grants no directories, network sockets or environment variables. It limits guest memory, instruction count, CPU time, wall time and output. A script can propose an edit by printing JSON. The editor validates the object and sends it through the same review process as an agent.
+
+The render queue stores jobs and PNGs in SQLite on the `frames` volume. One coordinator owns the file. Multiple worker pods can render frames without a shared filesystem. Each worker asks for a frame and receives a unique lease. The worker has 90 seconds to run [Blender Cycles](workers/render.py). If the worker disappears, the queue reassigns the frame after 120 seconds. A late result from an expired lease cannot replace a newer one. The queue stops after three attempts. Jobs expire after 24 hours. Keep the worker network private because the queue trusts callers inside it.
+
 ## How MCP reaches Blender Web
 
 The AI client runs the model. It sends tool requests to one of two Rust services.
@@ -153,7 +190,9 @@ The AI client runs the model. It sends tool requests to one of two Rust services
 - [Local agent](src/bin/agent.rs). The client starts a process and sends one JSON request per line through standard input. The process stays connected over a WebSocket.
 - [HTTP gateway](src/mcp/http.rs). The client sends a request to `POST /mcp/{scene}`. Each tool call joins the room, reads the scene, returns the result and disconnects. Any gateway can handle the next call. The endpoint uses [Streamable HTTP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) with JSON responses. Notifications return 202. GET returns 405.
 
-Both paths use [the same tools](src/mcp/tools.rs). The agent waits for the server to confirm its presence before reading the scene. It waits for a saved revision before reporting a successful edit. If a request times out, check the scene before retrying.
+Both paths use [the same tools](src/mcp/tools.rs). The agent waits for the server to confirm its presence before reading the scene. It submits each object edit as a `suggest` message. After checking the object version and reservation, the room stores the edit in `scene_proposal` and sends it to connected editors. The agent receives a pending ID. The [review panel](web/workspace.js) compares the existing and proposed objects without applying the proposal.
+
+An approval checks the version and reservation again. The room writes the edit under the proposal ID, broadcasts the saved revision and removes the proposal. If the server stops between saving and removal, startup checks for a matching saved ID and clears the leftover proposal. Rejection removes the proposal without changing scene history. A named checkpoint records the current scene immediately. If a call times out, check the pending proposals and scene before retrying.
 
 [The mesh tools](src/mcp/mesh.rs) measure local geometry before transforms. They can split triangles, reverse faces, project UVs and add reflected or repeated copies. The copies become part of the mesh. A batch changes one object in memory and submits one edit only after every step succeeds. Agents cannot run arbitrary Python in Blender.
 
@@ -167,11 +206,11 @@ If scenes grow, measure load time, memory use and how long saves take. Checkpoin
 
 One process decides the order of edits. Running two independent copies for the same room could assign the same revision twice. To scale this service, assign each room to one process and plan how to transfer ownership if it fails.
 
-The Helm chart runs two gateways, one room service and one database. The gateway uses temporary storage for exports. It handles one Blender conversion at a time and stops it after 45 seconds.
+The Helm chart runs two gateways, one room service, one database, a Python worker, a render queue and two render workers. The gateway uses temporary storage for exports. It handles one Blender conversion at a time and stops it after 45 seconds.
 
 ## Access and limits
 
-Keep the gateway private. The HTTP agent token protects only the MCP route. Browser users and local agents can edit any scene they can reach. People choose their own display names. A name does not prove identity.
+Keep the gateway private. The HTTP agent token protects only the MCP route. Browser users and local agents can edit any scene they can reach. People choose their own display names and roles. The built-in agents cannot approve proposals. A custom client can identify itself as an editor. The review workflow cannot replace authentication. Anyone with gateway access can run scripts or queue renders. Use a private network and enforce sign-in and quotas before exposing the gateway to other users.
 
 The HTTP route accepts up to 16 calls at once per gateway. Requests can contain up to 512 KiB. Each scene update can contain up to 384 KiB, including up to 380 KiB of mesh data. WebSocket messages have a 512 KiB limit.
 

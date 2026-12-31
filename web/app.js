@@ -1,4 +1,5 @@
 import './style.css'
+import { workspace } from './workspace.js'
 import { kinds, object, validate } from './scene.js'
 import * as s from './sync.js'
 import { mount, exportScene } from './viewport.js'
@@ -38,7 +39,8 @@ const recent = [
 ].slice(0, 7)
 localStorage.setItem('nexus3-recent', JSON.stringify(recent))
 document.title = state.title + ' · 3D-Design-Collaboration'
-let wasm,
+let tools,
+  wasm,
   view,
   scheduled = false,
   timeout,
@@ -145,6 +147,10 @@ function changed() {
   $('drafts').hidden = s.conflicts.size === 0
   $('drafts').textContent = 'Conflicts (' + s.conflicts.size + ')'
   view?.update()
+  if (tools) {
+    tools.open.hidden = s.review !== null
+    tools.refreshBeacon?.()
+  }
   refresh()
 }
 window.addEventListener('studio:change', changed)
@@ -223,13 +229,13 @@ function agent() {
   input.value =
     'docker run --rm -i -e STUDIO_URL=' +
     location.origin.replace(/localhost|127\.0\.0\.1/, 'host.docker.internal') +
-    ' 3d-design-collaboration-agent:0.6.0 --scene ' +
+    ' 3d-design-collaboration-agent:0.7.0 --scene ' +
     s.id +
     ' --name StudioBot'
   show(
     'Connect an AI agent',
     p(
-      'One MCP process per collaborator. Build the agent image first with docker compose build agent.',
+      'Build the agent with docker compose build agent. Each proposed object change waits for approval under Review.',
     ),
     input,
     btn(
@@ -679,7 +685,7 @@ window.studioAction = (key) => {
 document.addEventListener(
   'keydown',
   (e) => {
-    if (dialog.open || e.target.matches('input')) return
+    if (dialog.open || e.target.matches('input') || e.target.closest('#mw, #dusk')) return
     const k = e.key.toLowerCase()
     const key =
       e.ctrlKey || e.metaKey
@@ -716,6 +722,17 @@ document.addEventListener(
   true,
 )
 async function boot() {
+  tools = workspace(s.motion, {
+    id: s.id,
+    bar: $('viewport'),
+    scene: () => s.scene,
+    selected: () => state.selected,
+    read: (id, bone) => (bone ? null : s.motion.get(id)),
+  })
+  s.motion.addEventListener('message', (e) => {
+    if (tools.root.hidden) s.toast(e.detail)
+  })
+  s.motion.addEventListener('update', changed)
   await s.start()
   const module = await import('/studio.js')
   await module.default()

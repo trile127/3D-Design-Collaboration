@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { beacon } from './beacon.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { TransformControls } from 'three/addons/controls/TransformControls.js'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
@@ -40,6 +41,7 @@ export function mount(canvas, state, select, refresh) {
   const rim = new T.DirectionalLight(0xb9d4ff, 1.45)
   rim.position.set(5, 5, -6)
   root.add(sun, rim, new T.HemisphereLight(0xe6f3ff, 0xe0c5de, 1.75))
+  const illuminate = sync.id === 'beacon-point' ? beacon(root, camera) : null
   const grid = new T.GridHelper(120, 120, 0x79778d, 0x79778d)
   grid.position.y = -0.785
   grid.material.transparent = true
@@ -61,6 +63,8 @@ export function mount(canvas, state, select, refresh) {
         const item = objects.get(state.selected)
         outline.visible = !!item?.visible
         if (outline.visible) outline.box.setFromObject(item)
+        if (illuminate)
+          illuminate(sync.scene.items.get('lamp')?.kind === 'beam' ? objects.get('lamp') : null)
         renderer.render(root, camera)
         const q = camera.quaternion.clone().invert()
         for (const [id, axis] of [
@@ -141,7 +145,7 @@ export function mount(canvas, state, select, refresh) {
       m.visible = !o.hidden
       material(m, o)
       m.material.wireframe = state.wire
-      if (drag?.id !== id) place(m, o)
+      if (drag?.id !== id) place(m, (sync.review === null && sync.motion.get(id)) || o)
     }
     pointers.replaceChildren()
     if (sync.review === null) {
@@ -194,6 +198,14 @@ export function mount(canvas, state, select, refresh) {
     gizmo.setScaleSnap(state.snap ? 0.1 : null)
     invalidate()
   }
+  sync.motion.addEventListener('frame', () => {
+    if (sync.review !== null) return
+    for (const [id, mesh] of objects) {
+      const pose = sync.motion.get(id)
+      if (pose && drag?.id !== id) place(mesh, pose)
+    }
+    invalidate()
+  })
   function cancel() {
     drag = null
     state.temporary = null
@@ -204,28 +216,42 @@ export function mount(canvas, state, select, refresh) {
   window.addEventListener('studio:cancel', cancel)
   gizmo.addEventListener('mouseDown', () => {
     const id = state.selected
-    if (!sync.claim(id)) {
+    if (sync.motion.playing || !sync.claim(id)) {
       cancel()
       return
     }
-    drag = { id, base: sync.scene.version(id), object: sync.scene.items.get(id) }
+    const animated = sync.motion.get(id)
+    drag = {
+      id,
+      base: sync.scene.version(id),
+      object: sync.scene.items.get(id),
+      key: animated
+        ? { branch: sync.motion.branch, base: sync.motion.head, frame: sync.motion.frame }
+        : null,
+    }
     orbit.enabled = false
   })
   gizmo.addEventListener('objectChange', () => {
     if (!drag) return
     const o = read(gizmo.object)
     state.temporary = o
-    sync.previewObject(drag.id, o)
+    if (!drag.key) sync.previewObject(drag.id, o)
     refresh()
     invalidate()
   })
   gizmo.addEventListener('mouseUp', () => {
     if (!drag) return
-    const { id, object, base } = drag
+    const { id, object, base, key } = drag
     const changed = { ...object, ...read(gizmo.object) }
     drag = null
     state.temporary = null
-    if (JSON.stringify(changed) !== JSON.stringify(object)) {
+    if (key) {
+      sync.motion.edit('keys', {
+        base: key.base,
+        branch: key.branch,
+        changes: { [id + '||' + key.frame]: read(gizmo.object) },
+      })
+    } else if (JSON.stringify(changed) !== JSON.stringify(object)) {
       try {
         sync.save(id, changed, 'Transform ' + object.name, base)
       } catch (e) {
@@ -293,6 +319,8 @@ export async function exportScene(type) {
       .map(([id, o]) => toBlender(id, o, sync.scene.version(id)))
     if (!linked && !data.length) throw Error('No visible objects to export')
     if (data.length > 256) throw Error('Blender accepts up to 256 objects')
+    if (!linked && sync.review === null && Object.keys(sync.motion.keys).length)
+      return blendFile({ format: 'studio-animation-1', objects: data, keys: sync.motion.keys })
     return blendFile(linked ? { format: 'nexus-link-1', objects: data } : data)
   }
   const group = new T.Group()

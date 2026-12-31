@@ -6,37 +6,7 @@ const { randomUUID } = require('node:crypto')
 const { setTimeout: wait } = require('node:timers/promises')
 const id = 'blend-test-' + randomUUID().slice(0, 12)
 const host = 'http://localhost:' + (process.env.STUDIO_PORT || process.env.NEXUS_PORT || '8787')
-const until = async (test, limit = 18000) => {
-  const stop = Date.now() + limit
-  while (Date.now() < stop) {
-    const value = await test()
-    if (value) return value
-    await wait(200)
-  }
-  throw Error('Timed out waiting for ' + test)
-}
-const runInBlender = async (blender, code) => {
-  const result = await blender.evaluate(async (code) => {
-    const fs = window.Module.FS
-    const root = '/tmp/copilot-browser/'
-    const id = crypto.randomUUID()
-    fs.writeFile(
-      root + 'request.json',
-      JSON.stringify({ operation: 'python', input: { code }, id }),
-    )
-    for (let n = 0; n < 150; n++) {
-      await new Promise((r) => setTimeout(r, 90))
-      if (fs.analyzePath(root + 'response.json').exists) {
-        const r = JSON.parse(fs.readFile(root + 'response.json', { encoding: 'utf8' }))
-        fs.unlink(root + 'response.json')
-        return r
-      }
-    }
-    throw Error('No Blender response')
-  }, code)
-  assert.ok(result.ok, result.traceback)
-  return result.result.result
-}
+const { until, runInBlender } = require('./wasm.cjs')
 
 // Seed a private copy. A second connection checks what collaborators receive.
 async function liveUndo(launch) {

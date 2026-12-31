@@ -1,4 +1,4 @@
-const name = '3d-design-collaboration-0.6.0'
+const name = '3d-design-collaboration-0.7.0'
 const files = ['/', '/app.js', '/app.css', '/studio.js', '/studio_bg.wasm']
 self.addEventListener('install', (e) =>
   e.waitUntil(

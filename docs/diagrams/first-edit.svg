@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg width="960" height="600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="first-edit-title first-edit-desc" id="first-edit-root">
 <title id="first-edit-title">Your first agent edit in Blender</title>
-<desc id="first-edit-desc">Start Docker, open agent-lab in Blender, run the Rust agent demo and check for a purple sphere.</desc>
+<desc id="first-edit-desc">Start Docker, open agent-lab in Blender, run the Rust agent demo and approve the proposed sphere.</desc>
 <defs>
       <style>#first-edit-root { --color-paper:   #191b22;   
       --color-ink:     #ecedf6;   
@@ -52,9 +52,9 @@
 <line x1="804" y1="232" x2="804" y2="256" stroke="#838da7" />
 <circle cx="804" cy="300" r="36" fill="#191b22" stroke="#ecedf6" stroke-width="1.5"/>
 <g aria-hidden="true" transform="translate(789 285) scale(1.25)" fill="none" stroke="#ecedf6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16.008v-8.018a1.98 1.98 0 0 0 -1 -1.717l-7 -4.008a2.016 2.016 0 0 0 -2 0l-7 4.008c-.619 .355 -1 1.01 -1 1.718v8.018c0 .709 .381 1.363 1 1.717l7 4.008a2.016 2.016 0 0 0 2 0l7 -4.008c.619 -.355 1 -1.01 1 -1.718" /> <path d="M12 22v-10" /> <path d="M12 12l8.73 -5.04" /> <path d="M3.27 6.96l8.73 5.04" /></g>
-<text x="804" y="388" fill="#ecedf6" text-anchor="middle" font-size="19" font-weight="600" font-family="Segoe UI, Arial, sans-serif">Check the scene</text>
-<text x="804" y="418" fill="#b7bdd1" text-anchor="middle" font-size="15" font-weight="400" font-family="Segoe UI, Arial, sans-serif">Look for a purple sphere</text>
-<text x="804" y="440" fill="#b7bdd1" text-anchor="middle" font-size="15" font-weight="400" font-family="Segoe UI, Arial, sans-serif">named Agent marker.</text>
+<text x="804" y="388" fill="#ecedf6" text-anchor="middle" font-size="19" font-weight="600" font-family="Segoe UI, Arial, sans-serif">Approve the edit</text>
+<text x="804" y="418" fill="#b7bdd1" text-anchor="middle" font-size="15" font-weight="400" font-family="Segoe UI, Arial, sans-serif">Open Review and check</text>
+<text x="804" y="440" fill="#b7bdd1" text-anchor="middle" font-size="15" font-weight="400" font-family="Segoe UI, Arial, sans-serif">the purple sphere.</text>
 <line x1="48" y1="496" x2="912" y2="496" stroke="#484e60" />
 <text x="48" y="534" fill="#b7bdd1" text-anchor="start" font-size="13" font-weight="600" font-family="Consolas, monospace" letter-spacing="1.1">NEXT</text>
 <text x="128" y="534" fill="#ecedf6" text-anchor="start" font-size="17" font-weight="500" font-family="Segoe UI, Arial, sans-serif">Choose Connect AI in Blender to link your own MCP client.</text>

@@ -1,3 +1,5 @@
+import { Motion } from './motion.js'
+export const motion = new Motion()
 import { openDB } from 'idb'
 import { sceneId, Scene, roomPath, atRevision } from './scene.js'
 export const id = sceneId(new URLSearchParams(location.search).get('scene'))
@@ -134,8 +136,7 @@ export function save(target, o, label, base = scene.version(target)) {
   const previous = past.findLast((x) => x.target === target)
   if (previous && previous.expected !== base) {
     // A collaborator's version is a hard boundary even after repeated redo.
-    for (let i = past.length - 1; i >= 0; i--)
-      if (past[i].target === target) past.splice(i, 1)
+    for (let i = past.length - 1; i >= 0; i--) if (past[i].target === target) past.splice(i, 1)
   }
   past.push({ target, prev, next: o, expected: edit.id, base })
   future.length = 0
@@ -246,6 +247,7 @@ function connect() {
     }
     if (m.conflict) reject(m.conflict)
   }
+  motion.bind(socket)
   socket.onclose = () => {
     online = false
     peers.clear()

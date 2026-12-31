@@ -3,6 +3,7 @@ pub mod wire {
 }
 
 pub mod mcp;
+pub mod motion;
 pub mod scene;
 pub mod store;
 

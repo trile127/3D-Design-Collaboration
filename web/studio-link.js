@@ -1,5 +1,7 @@
 // Runs in the Blender tab. The native runtime and the editor have independent
 // WebSockets; the original editor tab can close as soon as Blender is linked.
+import { Motion } from './motion.js'
+import { workspace } from './workspace.js'
 import { Scene, sceneId, roomPath, object, validate } from './scene.js'
 import { fromBlender, toBlender, blendFile } from './geometry.js'
 
@@ -31,7 +33,8 @@ for (const type of ['keydown', 'keypress', 'keyup'])
   window.addEventListener(type, captureHistory, true)
 
 class Room {
-  constructor(meta) {
+  constructor(meta, motion) {
+    this.motion = motion
     this.id = meta.scene
     this.name = meta.name.slice(0, 16) + ' · Blender'
     this.pending = new Map()
@@ -142,6 +145,7 @@ class Room {
         for (const { edit } of this.pending.values()) this.send({ edit })
       }
     }
+    this.motion?.bind(ws)
     ws.onclose = () => {
       this.online = false
       this.claimed = ''
@@ -408,13 +412,13 @@ function panel(meta, currentRoom) {
       'code',
       'docker run --rm -i -e STUDIO_URL=' +
         host +
-        ' 3d-design-collaboration-agent:0.6.0 --scene ' +
+        ' 3d-design-collaboration-agent:0.7.0 --scene ' +
         meta.scene +
         ' --name Atlas',
     )
     add(
       'p',
-      'Ask the agent to list this scene. Use Sync now to publish your own pending changes first.',
+      'Use Sync now first. Ask the agent for a change. Open Review to compare both versions and approve or reject the proposal.',
     )
     add('button', 'Close', () => dialog.close())
     dialog.showModal()
@@ -504,7 +508,35 @@ export async function attach(fs, meta) {
       [...base].some(([id, entry]) => versions[id] !== entry.version)
     )
       throw Error('Project IDs differ from the shared scene')
-    room = new Room(meta)
+    const motion = new Motion()
+    room = new Room(meta, motion)
+    let nativePose,
+      lastTag = '',
+      lastClock = -1,
+      notice = '',
+      sentPatch = '',
+      restoreKeys = false
+    let keysPending = false
+    motion.maySwitch = () => !keysPending
+    const tools = workspace(motion, {
+      id: meta.scene,
+      bar: document.getElementById('nx-bar'),
+      scene: () => room.scene,
+      selected: () => room.selection,
+      read: (id, bone) => nativePose?.[id + '|' + bone],
+    })
+    motion.addEventListener('message', (e) => {
+      notice = e.detail
+    })
+    motion.addEventListener('rejected', () => {
+      if (sentPatch) {
+        restoreKeys = true
+        sentPatch = ''
+      }
+    })
+    motion.addEventListener('update', () => {
+      sentPatch = ''
+    })
     const force = new Set()
     let receipts = [],
       dirty = new Set(),
@@ -543,7 +575,21 @@ export async function attach(fs, meta) {
       const queuedSave = ui.save
       ui.save = false
       const history = historyKeys.shift()
-      const packet = JSON.stringify({ prefix, receipts, incoming, history })
+      const tag = motion.tag
+      const clock = motion.clockVersion
+      const animation = {
+        tag,
+        reset: restoreKeys,
+        keys: tag !== lastTag || restoreKeys ? motion.keys : undefined,
+        frame: motion.frame,
+        end: motion.end,
+        playing: motion.playing,
+        seek: lastClock !== clock,
+        branch: motion.branch,
+        base: motion.head,
+      }
+      restoreKeys = false
+      const packet = JSON.stringify({ prefix, receipts, incoming, history, animation })
       let state
       do {
         fs.writeFile(path('request'), packet)
@@ -572,6 +618,41 @@ export async function attach(fs, meta) {
         problems.set(id, { name: base.get(id)?.object?.name || 'Blender', reason })
       }
       const requestSave = queuedSave || state.saved
+      if (state.animation) {
+        const result = state.animation
+        lastTag = tag
+        lastClock = clock
+        nativePose = result.pose
+        if (result.notice) notice = result.notice
+        if (result.seek && clock === motion.clockVersion && room.online)
+          motion.seek(result.seek, !!result.playing, result.end)
+        keysPending = !!(result.changes && Object.keys(result.changes).length)
+        if (keysPending) {
+          const signature = JSON.stringify(result.changes)
+          ui.dirty = true
+          if (
+            (requestSave || ui.live) &&
+            room.online &&
+            signature !== sentPatch &&
+            tag === motion.tag
+          ) {
+            if (
+              motion.send('keys', {
+                branch: animation.branch,
+                base: animation.base,
+                changes: result.changes,
+              })
+            )
+              sentPatch = signature
+          }
+          state.notice = sentPatch ? 'Saving keyframes…' : 'Keyframes pending · save or sync now'
+        }
+      }
+      if (notice) {
+        state.notice = notice
+        notice = ''
+      }
+      if (state.applied.length || receipts.length) tools.refresh()
       if (!room.online || state.editing.length) ui.save ||= requestSave
       if (!room.online) {
         ui.participants(room)
@@ -696,6 +777,7 @@ export async function attach(fs, meta) {
   } finally {
     linked = false
     historyKeys.length = 0
+    room?.motion?.stop()
     room?.stop()
   }
 }

@@ -58,6 +58,63 @@ impl Store {
             json!({}),
         )
         .await?;
+        self.query(
+            "DEFINE INDEX IF NOT EXISTS motion_seq ON animation_event FIELDS room, seq UNIQUE",
+            json!({}),
+        )
+        .await?;
+        Ok(())
+    }
+
+    pub async fn animation(&self, room: &str) -> Result<Vec<crate::motion::Revision>> {
+        let rows = self
+            .query(
+                "SELECT seq, payload FROM animation_event WHERE room = $room ORDER BY seq ASC",
+                json!({"room":room}),
+            )
+            .await?;
+        let mut log = Vec::new();
+        for row in rows.as_array().ok_or("invalid animation history")? {
+            let entry: crate::motion::Revision =
+                serde_json::from_str(row["payload"].as_str().ok_or("invalid animation data")?)?;
+            if entry.rev != log.len() as u64 + 1 || row["seq"] != entry.rev {
+                return Err("missing animation revision".into());
+            }
+            log.push(entry);
+        }
+        Ok(log)
+    }
+    pub async fn save_animation(&self, room: &str, entry: &crate::motion::Revision) -> Result<()> {
+        self.query(
+            "CREATE animation_event SET room = $room, seq = $seq, payload = $payload RETURN NONE",
+            json!({"room":room,"seq":entry.rev,"payload":serde_json::to_string(entry)?}),
+        )
+        .await?;
+        Ok(())
+    }
+    pub async fn suggestions(&self, room: &str) -> Result<Vec<crate::wire::Edit>> {
+        let result = self
+            .query(
+                "SELECT VALUE edit FROM scene_proposal WHERE room = $room",
+                json!({"room":room}),
+            )
+            .await?;
+        Ok(serde_json::from_value(result)?)
+    }
+    pub async fn propose(&self, room: &str, edit: &crate::wire::Edit) -> Result<()> {
+        self.query(
+            "CREATE type::thing('scene_proposal', $key) SET room = $room, edit = $edit RETURN NONE",
+            json!({"key":format!("{room}-{}",edit.id),"room":room,"edit":edit}),
+        )
+        .await?;
+        Ok(())
+    }
+    pub async fn dismiss(&self, room: &str, id: &str) -> Result<()> {
+        self.query(
+            "DELETE type::thing('scene_proposal', $key) RETURN NONE",
+            json!({"key":format!("{room}-{id}")}),
+        )
+        .await?;
         Ok(())
     }
 

@@ -52,6 +52,10 @@ spec:
           ports:
             - { name: http, containerPort: 8080 }
           env:
+            - name: PYTHON_URL
+              value: http://{{ include "studio.name" $ }}-python:8091
+            - name: RENDER_URL
+              value: http://{{ include "studio.name" $ }}-queue:8090
             - name: ROOMS_URL
               value: http://{{ include "studio.name" $ }}-rooms:50051
             {{- with $.Values.gateway.mcp.existingSecret }}

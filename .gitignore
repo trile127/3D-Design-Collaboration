@@ -3,7 +3,19 @@
 /web/target/
 /tests/node_modules/
 /web/dist/
+# Keep local credentials out of Git.
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.kubeconfig
+.kube/
+secrets/
+values.local.yaml
+values.secret*.yaml
 *.log
 .DS_Store
 *.tar

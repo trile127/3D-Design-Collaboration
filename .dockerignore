@@ -19,3 +19,9 @@ web/target
 
 !vendor/
 !vendor/**
+!workers/
+!workers/*.py
+**/.env
+**/.env.*
+**/*.pem
+**/*.key

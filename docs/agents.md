@@ -21,7 +21,7 @@ Open [agent-lab in Blender](http://localhost:8787/native/?scene=agent-lab) and c
 docker compose run --rm --no-deps agent --scene agent-lab --name StudioBot --demo
 ~~~
 
-Look for a purple sphere called **Agent marker**. The terminal prints its object ID and revision. Each run adds a sphere. The demo uses a fixed command and needs no AI account.
+The terminal prints a proposal ID and `"status":"pending"`. Open **Review (1) · Animation** in the editor. Check the before and after previews and the values below them. Choose **Approve change** to add the purple sphere called **Agent marker**. Choose **Reject** to discard the proposal. Each demo run proposes one sphere. You do not need an AI account.
 
 ## 2. Connect your model
 
@@ -41,7 +41,7 @@ If your client accepts JSON, add this entry to its MCP settings. Keep any other 
       "args": [
         "run", "--rm", "-i",
         "-e", "STUDIO_URL=http://host.docker.internal:8787",
-        "3d-design-collaboration-agent:0.6.0",
+        "3d-design-collaboration-agent:0.7.0",
         "--scene", "agent-lab",
         "--name", "Atlas"
       ]
@@ -56,7 +56,7 @@ Reload the connection. Ask the agent to list the scene. In GPUI, open **Share** 
 
 ### Other connection options
 
-- **Linux Docker Engine**. Replace the arguments through the image name with `"run", "--rm", "-i", "--network", "3d-design-collaboration_default", "-e", "STUDIO_URL=http://gateway:8080", "3d-design-collaboration-agent:0.6.0"`. If you changed the Compose project name, replace the network name too.
+- **Linux Docker Engine**. Replace the arguments through the image name with `"run", "--rm", "-i", "--network", "3d-design-collaboration_default", "-e", "STUDIO_URL=http://gateway:8080", "3d-design-collaboration-agent:0.7.0"`. If you changed the Compose project name, replace the network name too.
 - **Kubernetes**. Follow the [Helm guide](../charts/3d-design-collaboration/README.md). Keep the port connection open. With Docker Desktop, use `STUDIO_URL=http://host.docker.internal:8788`.
 - **Native Rust**. Run `cargo build --release --locked --bin agent`. Use the full path to `target/release/agent` or `agent.exe` on Windows. Pass `--scene agent-lab --name Atlas`. The default address is `http://127.0.0.1:8787`.
 - **Private server**. Set `STUDIO_URL` to its HTTPS address. The agent uses a secure WebSocket. It cannot use your browser’s sign-in cookies.
@@ -84,9 +84,17 @@ If your local `.env` already contains `STUDIO_MCP_TOKEN`, keep that value and st
 
 In Blender, click **Sync now** first. Then ask the agent to do this.
 
-> List the objects in agent-lab. Create a gold cube named Beacon base at [0, 0.5, 0]. Add a blue sphere named Beacon light at [0, 1.5, 0]. Leave everything else alone. Save a checkpoint named First beacon.
+> List the objects in agent-lab. Create a gold cube named Beacon base at [0, 0.5, 0]. Add a blue sphere named Beacon light at [0, 1.5, 0]. Leave everything else alone. Wait for my approval before saving a checkpoint named First beacon.
+
+Open **Review** in **Animation & tools**. Inspect and approve each object. Ask the agent to read the scene again and save the checkpoint.
 
 In GPUI, select **Beacon light** and open a position field. Leave it open. Ask the agent to change the sphere’s color. It should report that the object is busy. Finish your edit. Ask the agent to read the sphere again and change only its color. Check that the position stayed the same.
+
+## What happens after an agent requests an edit
+
+An object change returns a pending proposal with an object ID and a proposal ID. The room stores it separately from the scene. Neither MCP transport has an approval tool. A connected editor must decide. A named checkpoint saves immediately and only includes already accepted changes.
+
+After approval, the proposal ID becomes the saved object version. Read the object again before the next change. After a deletion, keep the proposal ID if you need to propose an undo. If someone edited the object before approval, reject the outdated proposal and ask the agent for a new one. The room allows up to 32 pending proposals. Names and roles are self-reported. Restrict access to trusted collaborators.
 
 ## Tool reference
 
@@ -94,9 +102,9 @@ In GPUI, select **Beacon light** and open a position field. Leave it open. Ask t
 | --- | --- |
 | `list_scene` | No arguments. Returns scene ID, revision, collaborators and compact object summaries. |
 | `read_object` | `id`. Returns all fields, `version` and `busyBy`. |
-| `create_object` | `name` and `kind` plus optional properties. Returns a new ID and version. |
+| `create_object` | `name` and `kind` plus optional properties. Proposes a new object and returns its ID. |
 | `update_object` | `id`, exact `version` and fields to change. The agent keeps the other fields. |
-| `delete_object` | `id` and exact `version`. Removes that object from the shared scene. |
+| `delete_object` | `id` and exact `version`. Proposes deleting that object. |
 | `snapshot` | `label` up to 32 characters. Saves a named checkpoint that everyone can find under **History**. |
 | `read_mesh` | `id` and optional `start` and `count` (1–512). Page vertices and faces independently from the same zero-based offset. |
 | `measure` | `id`. Reports local size, area, signed volume for watertight meshes, topology and UV issues. |
@@ -104,8 +112,8 @@ In GPUI, select **Beacon light** and open a position field. Leave it open. Ask t
 | `mesh_edit` | `id`, `version` and `op`. Use `set_geometry` with vertices and faces, `flip` to reverse winding, or `subdivide` to split each triangle into four. |
 | `modifier` | `id`, `version` and `type`. `MIRROR` adds a reflected copy across a local axis without welding. `ARRAY` takes `count` including the original and an XYZ `offset`. |
 | `uv` | `id`, `version` and `method`. `planar` projects along `axis` (x, y or z). `transform` accepts a two-number scale, rotation in degrees, offset or pivot. |
-| `batch` | `id`, `version` and 1–8 ordered steps on the same object. All succeed as one revision or nothing is saved. |
-| `undo_object` | `id` and `version`. Reverts the most recent change as a new revision, including a deletion if you have its receipt. |
+| `batch` | `id`, `version` and 1–8 ordered steps on the same object. The reviewer approves or rejects all steps together. |
+| `undo_object` | `id` and `version`. Proposes reversing the last change, including an approved deletion if you kept its ID. |
 
 Supported kinds are `box`, `sphere`, `cylinder`, `cone`, `torus`, `plane`, `rock`, `taper`, `pine`, `roof`, `disc` and `beam`. Position, rotation and scale are XYZ triples. Y points up. Rotation uses degrees. Scale must be between 0.001 and 1000 per axis. Use a hex color such as `#e15a39`. Roughness and metalness range from 0 to 1. Objects also have a display group and a hidden flag.
 

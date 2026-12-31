@@ -102,6 +102,7 @@ export function toBlender(id, o, version, includeMesh = true) {
     id,
     version,
     name: o.name,
+    beacon: id === 'lamp' && o.kind === 'beam',
     hidden: o.hidden,
     matrix: m.matrixWorld.toArray(),
     linearColor: m.material.color.toArray(),

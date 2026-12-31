@@ -35,6 +35,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             axum::routing::post(blend)
                 .layer(axum::extract::DefaultBodyLimit::max(16 * 1024 * 1024)),
         )
+        .route(
+            "/api/python",
+            axum::routing::post(script).layer(axum::extract::DefaultBodyLimit::max(1024 * 1024)),
+        )
+        .route(
+            "/api/render",
+            axum::routing::post(render)
+                .layer(axum::extract::DefaultBodyLimit::max(16 * 1024 * 1024)),
+        )
+        .route("/api/render/{id}", get(render_status))
+        .route("/api/render/{id}/{frame}", get(render_frame))
         .route("/ws/{room}", get(upgrade))
         .fallback_service(ServeDir::new("public"))
         .layer(axum::middleware::from_fn(isolate_blender))
@@ -138,6 +149,97 @@ async fn blend(headers: axum::http::HeaderMap, body: axum::body::Bytes) -> impl 
     }
 }
 
+// Only expose these four operations. Worker leases and uploads stay private.
+type Reply = axum::response::Response;
+async fn job(
+    service: &str,
+    path: &str,
+    body: Option<(axum::http::HeaderMap, axum::body::Bytes)>,
+) -> Reply {
+    let Ok(endpoint) = env::var(service) else {
+        return StatusCode::SERVICE_UNAVAILABLE.into_response();
+    };
+    let Ok(client) = reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(Duration::from_secs(12))
+        .build()
+    else {
+        return StatusCode::SERVICE_UNAVAILABLE.into_response();
+    };
+    let url = format!("{endpoint}/{path}");
+    let req = if let Some((headers, bytes)) = body {
+        if headers.get("content-type").and_then(|v| v.to_str().ok()) != Some("application/json") {
+            return StatusCode::UNSUPPORTED_MEDIA_TYPE.into_response();
+        }
+        if let Some(o) = headers.get("origin")
+            && o.to_str()
+                .ok()
+                .and_then(|s| s.split_once("://"))
+                .map(|(_, h)| h)
+                != headers.get("host").and_then(|h| h.to_str().ok())
+        {
+            return StatusCode::FORBIDDEN.into_response();
+        }
+        client
+            .post(url)
+            .header("content-type", "application/json")
+            .body(bytes)
+    } else {
+        client.get(url)
+    };
+    let Ok(resp) = req.send().await else {
+        return StatusCode::SERVICE_UNAVAILABLE.into_response();
+    };
+    let status = resp.status();
+    let mime = match resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+    {
+        Some("image/png") => "image/png",
+        Some("application/json") => "application/json",
+        _ => return StatusCode::BAD_GATEWAY.into_response(),
+    };
+    if resp.content_length().is_none_or(|n| n > 4 * 1024 * 1024) {
+        return StatusCode::BAD_GATEWAY.into_response();
+    }
+    match resp.bytes().await {
+        Ok(data) => (
+            status,
+            [
+                ("content-type", mime),
+                ("cache-control", "no-store"),
+                ("x-content-type-options", "nosniff"),
+            ],
+            data,
+        )
+            .into_response(),
+        Err(_) => StatusCode::BAD_GATEWAY.into_response(),
+    }
+}
+async fn script(h: axum::http::HeaderMap, b: axum::body::Bytes) -> Reply {
+    static SLOTS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(2);
+    let Ok(_permit) = SLOTS.try_acquire() else {
+        return StatusCode::TOO_MANY_REQUESTS.into_response();
+    };
+    job("PYTHON_URL", "python", Some((h, b))).await
+}
+async fn render(h: axum::http::HeaderMap, b: axum::body::Bytes) -> Reply {
+    job("RENDER_URL", "render", Some((h, b))).await
+}
+async fn render_status(Path(id): Path<String>) -> Reply {
+    let Ok(uid) = uuid::Uuid::parse_str(&id) else {
+        return StatusCode::BAD_REQUEST.into_response();
+    };
+    job("RENDER_URL", &format!("render/{uid}"), None).await
+}
+async fn render_frame(Path((id, n)): Path<(String, u32)>) -> Reply {
+    let Ok(uid) = uuid::Uuid::parse_str(&id) else {
+        return StatusCode::BAD_REQUEST.into_response();
+    };
+    job("RENDER_URL", &format!("render/{uid}/{n}"), None).await
+}
+
 async fn ready(State(channel): State<Channel>) -> StatusCode {
     let mut client = HealthClient::new(channel);
     let check = client.check(HealthCheckRequest {
@@ -198,8 +300,13 @@ async fn bridge(socket: WebSocket, channel: Channel, room: String, replay: Strin
         while let Some(Ok(message)) = source.next().await {
             match message {
                 Message::Text(data) => {
-                    let Ok(kind @ (Kind::Edit(_) | Kind::Presence(_) | Kind::Claim(_))) =
-                        serde_json::from_str(&data)
+                    let Ok(
+                        kind @ (Kind::Edit(_)
+                        | Kind::Presence(_)
+                        | Kind::Claim(_)
+                        | Kind::Motion(_)
+                        | Kind::Suggest(_)),
+                    ) = serde_json::from_str(&data)
                     else {
                         break;
                     };

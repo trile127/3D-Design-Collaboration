@@ -22,7 +22,22 @@ use tonic_health::ServingStatus;
 use uuid::Uuid;
 use yrs::{Update, updates::decoder::Decode};
 
-use design_collaboration_3d::store::Store;
+use design_collaboration_3d::{
+    motion::{Command, Response as MotionReply, Timeline},
+    store::Store,
+};
+use serde_json::{Value, json};
+
+fn motion(value: Value) -> Out {
+    Out::Motion(value.to_string())
+}
+fn reason(id: &str, reason: &str) -> Out {
+    Out::Conflict(design_collaboration_3d::wire::Conflict {
+        id: id.into(),
+        reason: reason.into(),
+        ..Default::default()
+    })
+}
 
 // Keep each object's last two edits, including deletions, so agents can undo.
 // Keep the last revision so the next client knows where to resume.
@@ -53,6 +68,8 @@ fn compact(rows: &[Record]) -> Vec<Record> {
     result
 }
 struct Room {
+    timeline: Timeline,
+    pending: HashMap<String, Edit>,
     through: u64,
     guard: design_collaboration_3d::scene::Guard,
     history: Vec<Record>,
@@ -70,6 +87,8 @@ impl Room {
             .map(|(i, r)| (r.edit.as_ref().unwrap().id.clone(), i))
             .collect();
         Self {
+            timeline: Timeline::new(vec![]).unwrap(),
+            pending: HashMap::new(),
             through: 0,
             guard: design_collaboration_3d::scene::Guard::restore(&history),
             history,
@@ -78,6 +97,146 @@ impl Room {
             live: broadcast::channel(512).0,
             stale: false,
         }
+    }
+
+    async fn command(
+        &mut self,
+        db: &Store,
+        name: &str,
+        session: &str,
+        input: In,
+    ) -> Result<Option<Out>, Status> {
+        if self.stale {
+            return Err(Status::unavailable("reload room"));
+        }
+        let peer = self
+            .peers
+            .get(session)
+            .and_then(|peer| peer.presence.as_ref());
+        let is_agent = peer.is_some_and(|p| p.role.as_deref() == Some("agent"));
+        let author = peer.map_or("Guest", |p| p.name.as_str()).to_owned();
+        let failure = |msg: &str| Ok(Some(motion(json!({"op":"error","message":msg}))));
+        let mut decided = None;
+        let edit = match input {
+            In::Edit(edit) => {
+                if !edit.update.is_empty() && is_agent {
+                    return Ok(Some(reason(&edit.id, "Send a proposal for review")));
+                }
+                if self.pending.contains_key(&edit.id) {
+                    return Ok(Some(reason(&edit.id, "Review the pending proposal first")));
+                }
+                edit
+            }
+            In::Suggest(edit) => {
+                if edit.update.is_empty()
+                    || self.pending.len() >= 32
+                    || self.pending.contains_key(&edit.id)
+                    || self.by_id.contains_key(&edit.id)
+                    || db
+                        .lookup(name, &edit.id)
+                        .await
+                        .map_err(|_| Status::unavailable("proposal lookup failed"))?
+                        .is_some()
+                {
+                    return Ok(Some(reason(
+                        &edit.id,
+                        "Invalid or duplicate proposal, or 32 proposals awaiting review",
+                    )));
+                }
+                if let Err(event) = self.guard.check(&edit, session) {
+                    return Ok(Some(event));
+                }
+                db.propose(name, &edit)
+                    .await
+                    .map_err(|_| Status::unavailable("proposal storage failed"))?;
+                self.pending.insert(edit.id.clone(), edit.clone());
+                let _ = self.live.send(Out::Suggest(edit));
+                return Ok(None);
+            }
+            In::Motion(data) => {
+                let Ok(c) = serde_json::from_str::<Command>(&data) else {
+                    return failure("Invalid animation or review request");
+                };
+                if is_agent {
+                    return failure("Only an editor can approve changes or edit the timeline");
+                }
+                if c.op == "approve" || c.op == "reject" {
+                    let Some(mut edit) = self.pending.get(&c.id).cloned() else {
+                        return failure("This proposal is no longer pending");
+                    };
+                    if c.op == "reject" {
+                        self.dismiss(db, name, &c.id, "rejected").await?;
+                        return Ok(None);
+                    }
+                    if let Err(Out::Conflict(conflict)) = self.guard.check(&edit, session) {
+                        return failure(&conflict.reason);
+                    }
+                    let change: Value = serde_json::from_str(&edit.update)
+                        .map_err(|_| Status::data_loss("invalid proposal"))?;
+                    if self
+                        .timeline
+                        .deletion_blocked(change["target"].as_str().unwrap_or(""), session)
+                        && change["object"].is_null()
+                    {
+                        return failure("Another editor has reserved animation on this object");
+                    }
+                    edit.label = format!("Approved · {}", edit.label)
+                        .chars()
+                        .scan(0, |n, c| {
+                            *n += c.len_utf8();
+                            (*n <= 160).then_some(c)
+                        })
+                        .collect();
+                    decided = Some(edit.id.clone());
+                    edit
+                } else {
+                    let time = SystemTime::now()
+                        .duration_since(UNIX_EPOCH)
+                        .unwrap_or_default()
+                        .as_millis() as u64;
+                    let event = match self.timeline.command(c, session, &author, time) {
+                        Err(msg) => return failure(&msg),
+                        Ok(MotionReply::Direct(data)) => return Ok(Some(motion(data))),
+                        Ok(MotionReply::Broadcast(data)) => data,
+                        Ok(MotionReply::Save(rev)) => {
+                            if db.save_animation(name, &rev).await.is_err() {
+                                self.stale = true;
+                                self.live = broadcast::channel(512).0;
+                                return Err(Status::unavailable("reload animation history"));
+                            }
+                            self.timeline.accepted(rev)
+                        }
+                    };
+                    let _ = self.live.send(motion(event));
+                    return Ok(None);
+                }
+            }
+            _ => return Err(Status::invalid_argument("invalid request")),
+        };
+        let answer = self.commit(db, name, edit, session).await?;
+        if let Some(id) = decided
+            && !matches!(answer, Some(Out::Conflict(_)))
+        {
+            self.dismiss(db, name, &id, "approved").await?;
+        }
+        Ok(answer)
+    }
+
+    async fn dismiss(
+        &mut self,
+        db: &Store,
+        name: &str,
+        id: &str,
+        status: &str,
+    ) -> Result<(), Status> {
+        db.dismiss(name, id)
+            .await
+            .map_err(|_| Status::unavailable("review storage failed"))?;
+        self.pending.remove(id);
+        let _ = self
+            .live
+            .send(motion(json!({"op":"decision","id":id,"status":status})));
+        Ok(())
     }
 
     // Serialize durable writes per room. A failed response may still mean a
@@ -111,6 +270,15 @@ impl Room {
         } else {
             String::new()
         };
+        if self.timeline.deletion_blocked(&target, session)
+            && serde_json::from_str::<Value>(&edit.update)
+                .is_ok_and(|change| change["object"].is_null())
+        {
+            return Ok(Some(reason(
+                &edit.id,
+                "Another editor has reserved animation on this object",
+            )));
+        }
         let id = edit.id.clone();
         let record = Record {
             seq: self.history.last().map_or(1, |r| r.seq + 1),
@@ -213,6 +381,25 @@ impl Rooms {
         history.extend(tail);
         let mut restored = Room::new(history);
         restored.through = through;
+        if name.starts_with("nx3-") {
+            let unavailable = |_| Status::unavailable("could not load animation or reviews");
+            restored.timeline = Timeline::new(self.db.animation(name).await.map_err(unavailable)?)
+                .map_err(|_| Status::data_loss("invalid animation"))?;
+            for edit in self.db.suggestions(name).await.map_err(unavailable)? {
+                // A restart can occur after approval commits and before cleanup.
+                if self
+                    .db
+                    .lookup(name, &edit.id)
+                    .await
+                    .map_err(unavailable)?
+                    .is_some()
+                {
+                    self.db.dismiss(name, &edit.id).await.map_err(unavailable)?;
+                } else {
+                    restored.pending.insert(edit.id.clone(), edit);
+                }
+            }
+        }
         let room = Arc::new(Mutex::new(restored));
         *weak = Arc::downgrade(&room);
         Ok(room)
@@ -253,21 +440,27 @@ impl Member {
                     Err(event) => Ok(Some(event)),
                 }
             }
-            Some(In::Edit(edit))
-                if if name.starts_with("nx3-") {
-                    Uuid::parse_str(&edit.id).is_ok()
-                        && edit.author.len() <= 96
-                        && edit.label.len() <= 160
-                        && edit.update.len() <= design_collaboration_3d::scene::MAX_CHANGE
-                } else {
-                    valid_edit(&edit)
-                } =>
-            {
+            Some(input @ (In::Edit(_) | In::Suggest(_) | In::Motion(_))) => {
+                let valid = match &input {
+                    In::Edit(edit) if !name.starts_with("nx3-") => valid_edit(edit),
+                    In::Edit(edit) | In::Suggest(edit) => {
+                        name.starts_with("nx3-")
+                            && Uuid::parse_str(&edit.id).is_ok()
+                            && edit.author.len() <= 96
+                            && edit.label.len() <= 160
+                            && edit.update.len() <= design_collaboration_3d::scene::MAX_CHANGE
+                    }
+                    In::Motion(s) => name.starts_with("nx3-") && s.len() <= 384 * 1024,
+                    _ => false,
+                };
+                if !valid {
+                    return Err(Status::invalid_argument("bad command"));
+                }
                 let session = self.1.clone();
                 let (db, room, name) = (db.clone(), self.0.clone(), name.to_owned());
                 // Finish this write even if the request goes away mid-commit.
                 let direct = tokio::spawn(async move {
-                    room.lock().await.commit(&db, &name, edit, &session).await
+                    room.lock().await.command(&db, &name, &session, input).await
                 })
                 .await
                 .map_err(|_| Status::internal("commit task"))??;
@@ -285,6 +478,9 @@ impl Drop for Member {
         tokio::spawn(async move {
             let mut state = room.lock().await;
             state.peers.remove(&session);
+            if let Some(event) = state.timeline.release(&session) {
+                let _ = state.live.send(motion(event));
+            }
             for lease in state.guard.release(&session) {
                 let _ = state.live.send(Out::Lease(lease));
             }
@@ -314,13 +510,16 @@ impl Board for Rooms {
         let session = Uuid::new_v4().to_string();
         let member = Member(room.clone(), session.clone());
         // Start listening for new edits before we release the room lock.
-        let (mut history, through, head, peers, leases, mut tail) = {
+        let (mut history, through, head, peers, leases, pending, mut tail) = {
             let state = room.lock().await;
             if state.stale {
                 return Err(Status::unavailable("reconnect"));
             }
             (
-                if join.replay == "compact" || (state.through == 0 && join.replay != "summary") || !join.room.starts_with("nx3-") {
+                if join.replay == "compact"
+                    || (state.through == 0 && join.replay != "summary")
+                    || !join.room.starts_with("nx3-")
+                {
                     state.history.clone()
                 } else {
                     vec![]
@@ -329,6 +528,7 @@ impl Board for Rooms {
                 state.history.last().map_or(0, |r| r.seq),
                 state.peers.values().cloned().collect::<Vec<_>>(),
                 state.guard.leases(),
+                state.pending.values().cloned().collect::<Vec<_>>(),
                 state.live.subscribe(),
             )
         };
@@ -350,6 +550,7 @@ impl Board for Rooms {
                 let seed=sparse && record.seq<=through;
                 yield Event { kind: Some(if seed{Out::Seed(record)}else{Out::Record(record)}) };
             }
+            if !summary { for edit in pending {yield Event{kind:Some(Out::Suggest(edit))};} }
             for peer in peers {
                 yield Event { kind: Some(Out::Peer(peer)) };
             }

@@ -90,7 +90,7 @@ def geometry(mesh):
 def snapshot(obj):
     color, rough, metal = read_material(obj)
     return {"name": obj.name, "hidden": obj.hide_viewport or obj.hide_get(),
-            "matrix": [x for column in obj.matrix_world.col for x in column],
+            "matrix": rest_matrices.get(obj.get("nexus_id"), [x for column in obj.matrix_world.col for x in column]),
             "linearColor": color, "roughness": rough, "metalness": metal,
             "mesh": geometry(obj.data)}
 
@@ -140,6 +140,8 @@ def update_object(key, data, obj, local=False):
         obj.name = data["name"]
     matrix = world_matrix(data)
     obj.matrix_world = matrix if local else BASIS @ matrix
+    if key in rest_matrices:
+        rest_matrices[key] = [x for column in obj.matrix_world.col for x in column]
     if not data["hidden"] and obj.hide_get():
         obj.hide_set(False)
     obj.hide_viewport = data["hidden"]
@@ -150,7 +152,16 @@ def update_object(key, data, obj, local=False):
 def objects(prefix):
     global counter
     found = {}
-    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    meshes = []
+    for obj in list(bpy.context.scene.objects):
+        if obj.get("studio_optic"):
+            if not obj.parent:
+                bpy.data.objects.remove(obj, do_unlink=True)
+            else:
+                obj.hide_viewport = obj.parent.hide_viewport or obj.parent.hide_get()
+                obj.hide_render = obj.hide_viewport or obj.type == "CURVE"
+        elif obj.type == "MESH":
+            meshes.append(obj)
     # Duplicating a Blender object also duplicates all custom properties.
     # Prefer the previous owner of each ID, then assign fresh IDs to copies.
     meshes.sort(key=lambda obj: identity.get(obj.get("nexus_id")) != obj.session_uid)
@@ -334,6 +345,10 @@ def poll_state(request):
         for area in bpy.context.screen.areas:
             area.tag_redraw()
 
+    try:
+        animation = sync_animation(request.get("animation"), found, editing, applied, selected)
+    except Exception as error:
+        animation = {"notice": "Animation · " + str(error)}
     current = {}
     for key in found.keys() | base.keys() | observed.keys():
         if key in editing or key in errors:
@@ -378,7 +393,7 @@ def poll_state(request):
             changes.append({"id": key, "delta": delta})
         except Exception as err:
             errors[key] = (obj.name + " · " if obj else "") + str(err)
-    reply = {"notice": notice, "changes": changes, "applied": applied, "saved": saved, "errors": errors,
+    reply = {"animation": animation, "notice": notice, "changes": changes, "applied": applied, "saved": saved, "errors": errors,
              "editing": list(editing), "selected": selected, "count": len(found)}
     saved = False
     return reply
@@ -414,7 +429,7 @@ def tick():
 try:
     bpy.context.view_layer.update()
     for obj in bpy.context.scene.objects:
-        if obj.type != "MESH":
+        if obj.type != "MESH" or obj.get("studio_optic"):
             continue
         key = obj["nexus_id"]
         if key in base:
@@ -428,6 +443,7 @@ try:
     bpy.app.handlers.save_post.append(on_save)
     bpy.app.handlers.load_pre.append(on_load)
     bpy.app.timers.register(tick, first_interval=0.1)
+    bpy.app.timers.register(playback_tick, first_interval=0.1)
     write_file("ready", {"versions": versions})
 except Exception as err:
     traceback.print_exc()

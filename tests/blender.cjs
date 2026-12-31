@@ -97,7 +97,14 @@ async function direct(browser) {
       assert.equal(response.status, 200)
       const { result } = await response.json()
       assert.ok(!result.isError, result.content[0].text)
-      return JSON.parse(result.content[0].text)
+      const data = JSON.parse(result.content[0].text)
+      if (data.status === 'pending') {
+        await first.p.locator('#mw-open[data-review=yes]').click()
+        await first.p.locator('#mw-review').getByText('Approve change', { exact: true }).click()
+        await first.p.locator('#mw-open[data-review=no]').waitFor()
+        await first.p.locator('#mw-close').click()
+      }
+      return data
     }
     const { id: panel } = await tool('create_mesh', {
       name: 'Panel',

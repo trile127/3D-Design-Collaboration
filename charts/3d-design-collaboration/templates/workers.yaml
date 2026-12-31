@@ -1,0 +1,110 @@
+{{- range $role := list "queue" "renderer" "python" }}
+{{- $options := index $.Values.workers $role }}
+{{- $name := printf "%s-%s" (include "studio.name" $) $role }}
+{{- $queue := eq $role "queue" }}
+{{- $http := ne $role "renderer" }}
+{{- $port := ternary 8090 8091 $queue }}
+{{- if $http }}
+---
+kind: Service
+apiVersion: v1
+metadata:
+  name: {{ $name }}
+spec:
+  selector:
+    {{- include "studio.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $role }}
+  ports:
+    - { name: http, port: {{ $port }}, targetPort: http }
+{{- end }}
+---
+apiVersion: apps/v1
+kind: {{ ternary "StatefulSet" "Deployment" $queue }}
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "studio.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $role }}
+spec:
+  {{- if $queue }}
+  replicas: 1
+  serviceName: {{ $name }}
+  volumeClaimTemplates:
+    - metadata: { name: frames }
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        {{- with $options.storageClass }}
+        storageClassName: {{ . | quote }}
+        {{- end }}
+        resources:
+          requests: { storage: {{ $options.size }} }
+  {{- else }}
+  replicas: {{ $options.replicas }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "studio.labels" $ | nindent 6 }}
+      app.kubernetes.io/component: {{ $role }}
+  template:
+    metadata:
+      labels:
+        {{- include "studio.labels" $ | nindent 8 }}
+        app.kubernetes.io/component: {{ $role }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { fsGroup: 65532 }
+      {{- with $.Values.imagePullSecrets }}
+      imagePullSecrets: {{ toYaml . | nindent 8 }}
+      {{- end }}
+      volumes:
+        - name: scratch
+          emptyDir: { sizeLimit: 256Mi }
+      containers:
+        - name: {{ $role }}
+          image: "{{ $options.repository }}:{{ $.Values.image.tag }}"
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          securityContext:
+            {{- include "studio.security" $ | nindent 12 }}
+          resources:
+            {{- toYaml $options.resources | nindent 12 }}
+          volumeMounts:
+            - { name: scratch, mountPath: /tmp }
+            {{- if $queue }}
+            - { name: frames, mountPath: /data }
+            {{- end }}
+          {{- if $http }}
+          ports:
+            - { name: http, containerPort: {{ $port }} }
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            timeoutSeconds: 8
+            periodSeconds: 10
+          {{- end }}
+          {{- if eq $role "renderer" }}
+          env:
+            - name: RENDER_URL
+              value: http://{{ include "studio.name" $ }}-queue:8090
+          {{- else if eq $role "python" }}
+          env:
+            - { name: RAYON_NUM_THREADS, value: "2" }
+          {{- end }}
+{{- end }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "studio.name" . }}-python
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "studio.labels" . | nindent 6 }}
+      app.kubernetes.io/component: python
+  policyTypes: [Ingress, Egress]
+  egress: []
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "studio.labels" . | nindent 14 }}
+              app.kubernetes.io/component: gateway
+      ports: [{ protocol: TCP, port: 8091 }]

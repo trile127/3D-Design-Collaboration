@@ -2,7 +2,7 @@
 nameOverride: ""
 image:
   repository: 3d-design-collaboration
-  tag: "0.6.0"
+  tag: "0.7.0"
   pullPolicy: IfNotPresent
 imagePullSecrets: []
 gateway:
@@ -36,3 +36,24 @@ ingress:
   host: studio.example.com
   tlsSecret: ""
 testImage: busybox:1.37
+# Each image uses image.tag and image.pullPolicy.
+workers:
+  python:
+    repository: studio-python
+    replicas: 1
+    resources:
+      requests: { cpu: 100m, memory: 256Mi }
+      limits: { cpu: "2", memory: 1Gi }
+  renderer:
+    repository: studio-renderer
+    replicas: 2
+    resources:
+      requests: { cpu: 250m, memory: 256Mi }
+      limits: { cpu: "2", memory: 1536Mi }
+  queue:
+    repository: studio-queue
+    size: 3Gi
+    storageClass: ""
+    resources:
+      requests: { cpu: 25m, memory: 32Mi }
+      limits: { memory: 512Mi }

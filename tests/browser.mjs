@@ -21,10 +21,20 @@ async function rpc(method, params = {}) {
   assert.ok(!response.error)
   return response.result
 }
+let reviewer
 async function tool(name, args = {}, error = false) {
   const result = await rpc('tools/call', { name, arguments: args })
   assert.equal(!!result.isError, error, result.content[0].text)
-  return error ? result.content[0].text : JSON.parse(result.content[0].text)
+  if (error) return result.content[0].text
+  const data = JSON.parse(result.content[0].text)
+  if (data.status === 'pending') {
+    await reviewer.locator('#mw-open[data-review=yes]').click()
+    await reviewer.locator('#mw-review').getByText('Approve change', { exact: true }).click()
+    await reviewer.locator('#mw-open[data-review=no]').waitFor()
+    await reviewer.locator('#mw-close').click()
+    data.version = data.proposal
+  }
+  return data
 }
 const browser = await chromium.launch({ headless: true, args: ['--enable-unsafe-swiftshader'] })
 const errors = []
@@ -51,6 +61,7 @@ const synced = (p) => p.waitForFunction(() => JSON.parse(window.studioState()).s
 try {
   const a = await open('Alice'),
     b = await open('Bo')
+  reviewer = b
   await rpc('initialize', {
     protocolVersion: '2025-06-18',
     capabilities: {},
